@@ -1,0 +1,34 @@
+# Local development: PostgreSQL alone (run the API with `dotnet run`), or both with `docker compose --profile api up`.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: fishdemo
+      POSTGRES_USER: fishdemo
+      POSTGRES_PASSWORD: fishdemo
+    ports:
+      - "5432:5432"
+    volumes:
+      - fishdemo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fishdemo -d fishdemo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    profiles: ["api"]
+    build:
+      context: .
+      dockerfile: src/FishingDemo.Api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__FishDb: "Host=db;Port=5432;Database=fishdemo;Username=fishdemo;Password=fishdemo"
+    ports:
+      - "8080:8080"
+
+volumes:
+  fishdemo-db:

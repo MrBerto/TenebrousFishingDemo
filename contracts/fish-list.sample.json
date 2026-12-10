@@ -1,0 +1,10 @@
+{
+  "version": "2026-12-01T10:42:00Z",
+  "fish": [
+    { "id": "fish1", "name": "Chub",          "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" },
+    { "id": "fish2", "name": "Rainbow Trout", "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" },
+    { "id": "fish3", "name": "Sea Trout",     "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" },
+    { "id": "fish8", "name": "Northern Pike", "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" },
+    { "id": "fish9", "name": "Common Carp",   "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" }
+  ]
+}

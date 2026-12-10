@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- All bin/obj output goes to /artifacts, so the Contracts folder stays a clean Unity package. -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

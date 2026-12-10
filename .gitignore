@@ -1,0 +1,30 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+.vite/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets: never commit these. Use environment variables, user-secrets or the host's secret store.
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# Build output (UseArtifactsOutput)
+artifacts/

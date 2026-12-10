@@ -1,0 +1,27 @@
+# TenebrousFishingDemo
+
+Public backend for the Tenebrous Lands fishing demo: an admin site changes each lake fish's size and colour tint, and
+the iPhone game picks it up when the player taps Refresh. The Unity game itself lives in the private TenebrousLands
+repo (`Showcase/FishingShowcase`); its plan is `AI Docs/FishingShowcase/Fishing-Showcase-Plan.md` there.
+
+- `contracts/` — the JSON of `GET /fish`. The game and the API both test against the sample. Change it deliberately.
+- Stack: .NET 10 minimal API, EF Core + Npgsql, PostgreSQL; React + TypeScript (Vite); Docker; GitHub Actions; Azure
+  (Container Apps, Static Web Apps, PostgreSQL).
+- Shared models target .NET Standard 2.1 and C# 9 at most, so Unity can compile them. No dependencies in that project.
+- C# naming as in the game repo: `_privateField`, `PascalCase`. Names over comments; `///` XML doc where a comment stays.
+- Nothing fails silently: no empty `catch`, every failed request is logged and surfaced.
+- Secrets only in environment variables, user-secrets or the host's secret store. Never in the repo.
+
+## Writing documentation
+
+Read this before changing the README, `docs/` or any other Markdown. How-to guides go in `docs/`, linked from the
+README.
+
+- **Commands copy and paste as they are.** No comments inside a command block (`# …`, `// …`, `REM …`): explain the
+  command in the sentence before or after it. A comment pasted into CMD becomes part of the command.
+- One command per line, run from the repository root unless the text says otherwise.
+- Say in the text what to replace, e.g. "with your hash in place of `<hash>`, keeping the quotes".
+- Say what success looks like (the line it prints, the page that opens) and what the common failure means.
+
+**Never `git add`, `git commit` or `git push`.** Alberto reviews and commits everything himself. Leave finished work
+in the working tree and say what changed.

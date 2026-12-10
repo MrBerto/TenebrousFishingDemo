@@ -1,0 +1,10 @@
+**/bin
+**/obj
+artifacts
+admin/node_modules
+admin/dist
+.git
+.vs
+.vscode
+.idea
+**/*.user
