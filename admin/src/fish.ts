@@ -24,6 +24,9 @@ export type FieldProblems = Partial<Record<keyof FishEdit, string[]>>
 
 export const FishSize = { normal: 1, smallest: 0.25, largest: 4 } as const
 
+/** Mirrors FishTint.cs: white leaves the fish's texture as it is. */
+export const FishTint = { none: '#FFFFFF' } as const
+
 /** The same rules as FishEditRules.cs, so most mistakes are caught before a round trip. The API still decides. */
 export function problemsWith(edit: FishEdit): FieldProblems {
   const problems: FieldProblems = {}

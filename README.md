@@ -44,16 +44,17 @@ flowchart LR
 | [`admin/`](admin/) | The admin site: React + TypeScript on Vite |
 | [`tests/`](tests/) | xUnit: the rules and contract, and the API against a real PostgreSQL in Docker |
 | [`.github/workflows/`](.github/workflows/) | CI: build, test, lint, Docker image |
-| [`docs/`](docs/) | How-tos, such as [changing the admin password](docs/admin-password.md) |
+| [`docs/`](docs/) | How-tos, such as [changing the admin password](docs/admin-password.md) and [the settings a deployed environment needs](docs/deploy-settings.md) |
 
 ## The API
 
 | | Endpoint | |
 | --- | --- | --- |
 | `GET` | `/fish` | Every lake fish, for the game. Public. `ETag` / `If-None-Match` → `304`. |
-| `POST` | `/admin/login` | Username and password → an 8-hour bearer token. Rate limited to 5 a minute per address. |
-| `GET` | `/admin/fish` | The same list, for the admin site. |
-| `PUT` | `/admin/fish/{id}` | `{ tint, minSize, maxSize }`. `400` with the field that broke a rule, `404` for an unknown fish. |
+| `POST` | `/admin/login` | Username and password → an 8-hour **editor** bearer token. Rate limited to 5 a minute per address. |
+| `POST` | `/admin/guest` | No password → an 8-hour **guest** bearer token, read only. Rate limited to 30 a minute per address. |
+| `GET` | `/admin/fish` | The same list, for the admin site. Editor or guest. |
+| `PUT` | `/admin/fish/{id}` | Editor only; a guest gets `403`. `{ tint, minSize, maxSize }`. `400` with the field that broke a rule, `404` for an unknown fish. |
 | `GET` | `/health` | Up, and the database reachable. |
 | `GET` | `/openapi/v1.json` | OpenAPI document. |
 
@@ -80,7 +81,8 @@ npm run dev
 Sign in with `admin` / `local-dev-password`. Those development values are in
 [`appsettings.Development.json`](src/FishingDemo.Api/appsettings.Development.json) and protect nothing; every deployed
 environment sets its own through environment variables. To change the password, see
-[docs/admin-password.md](docs/admin-password.md).
+[docs/admin-password.md](docs/admin-password.md). To look without signing in, click **Continue as a guest**: you
+see every fish but can change none.
 
 Tests: `dotnet test` (the API tests need Docker running), and `npm run lint && npm run build` in `admin/`.
 
@@ -99,12 +101,24 @@ Tests: `dotnet test` (the API tests need Docker running), and `npm run lint && n
 - **A separate table type.** `FishRecord` is stored, `LakeFish` is sent; the schema can change without changing the
   contract.
 - **Migrations on start-up** are fine for one replica. With several, they would move into the deploy pipeline.
+- **Permissions live in the token, not the page.** The role (`editor` or `guest`) is a claim in the signed token and
+  each admin endpoint has a policy for it. The site hides the Save button for a guest only as a courtesy; a guest who
+  calls `PUT` anyway gets `403`. A guest can see only what the public `GET /fish` already shows, so anything that
+  must stay private never goes behind the guest role.
+- **Themes are CSS variables.** Every colour, font and themed image is a variable in
+  [`admin/src/index.css`](admin/src/index.css). Teal sets them all and follows the system's dark mode; Medieval
+  inherits Teal and overrides what it changes. The medieval group box frame is a 9-slice `border-image` that
+  [`build-frame.ps1`](admin/src/themes/medieval/build-frame.ps1) assembles from the corner and band pieces.
 - **Tests against real PostgreSQL** (Testcontainers), not an in-memory fake, so CI exercises what production runs.
 
 ## Known limitations
 
-- One admin account, with a password hash and signing key from configuration. A real product would use an identity
-  provider and roles.
+- One admin account and an open guest role, with a password hash and signing key from configuration. A real product
+  would use an identity provider and roles.
+- Sign-in and guest visits are rate limited per client address. Behind Azure Container Apps' ingress the API must be
+  told to trust the proxy, with the environment variable `ASPNETCORE_FORWARDEDHEADERS_ENABLED` set to `true`;
+  without it every visitor shares the proxy's address and a single limit. [docs/deploy-settings.md](docs/deploy-settings.md)
+  lists it with every other setting a deployed environment needs.
 - The leaderboard isn't built yet. When it is, the game will report its own scores, so a score could be faked. The fixes
   worth having: server-issued catch sessions, plausibility checks against each fish's size range and catch timing, and
   signed requests.

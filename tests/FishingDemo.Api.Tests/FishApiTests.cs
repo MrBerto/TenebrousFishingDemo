@@ -41,6 +41,38 @@ public class FishApiTests(FishApiFactory api) : IClassFixture<FishApiFactory>
     }
 
     [Fact]
+    public async Task The_admin_signs_in_as_an_editor()
+    {
+        var response = await api.CreateClient().PostAsJsonAsync(
+            "/admin/login", new AdminLogin(FishApiFactory.AdminUsername, FishApiFactory.AdminPassword));
+
+        var token = await response.Content.ReadFromJsonAsync<AdminToken>();
+        Assert.Equal(AdminRoles.Editor, token!.Role);
+    }
+
+    [Fact]
+    public async Task A_guest_can_read_the_admin_fish_list()
+    {
+        var guest = await api.GuestClient();
+
+        var list = await guest.GetFromJsonAsync<FishList>("/admin/fish");
+
+        Assert.Equal(LakeFishDefaults.All().Select(f => f.Id), list!.Fish.Select(f => f.Id));
+    }
+
+    [Fact]
+    public async Task A_guest_cannot_edit_a_fish()
+    {
+        var guest = await api.GuestClient();
+
+        var response = await guest.PutAsJsonAsync("/admin/fish/fish2", new FishEdit { Tint = "#FF0000" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var fish = (await api.CreateClient().GetFromJsonAsync<FishList>("/fish"))!.Fish.Single(f => f.Id == "fish2");
+        Assert.NotEqual("#FF0000", fish.Tint);
+    }
+
+    [Fact]
     public async Task A_wrong_password_is_refused()
     {
         var response = await api.CreateClient().PostAsJsonAsync(

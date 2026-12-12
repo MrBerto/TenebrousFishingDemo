@@ -1,36 +1,105 @@
+/*
+ * Themes. Every colour, font and themed image on the site is one of these variables; the rules below the themes use
+ * only the variables, and a themed image is a variable, never a url() in a component rule. theme.ts lists the themes
+ * and sets data-theme on <html>.
+ *
+ * Teal is the standard: it sets every variable, here on :root. Every other theme inherits Teal's light values and
+ * overrides what it changes. A variable added for one theme gets a Teal value too (none, if Teal does not use it).
+ */
 :root {
   --bg: #f4f1ea;
-  --card: #fffdf8;
+  --bg-image: none;
+  --surface: #fffdf8;
+  --field: #f4f1ea;
+  --preview: #f4f1ea;
   --text: #2b2a26;
   --muted: #6d6a60;
   --line: #d9d3c4;
   --accent: #2f6f6a;
   --accent-text: #ffffff;
+  --badge: #e3ece9;
+  --badge-text: #24524e;
+  --header: #2f6f6a;
+  --header-text: #ffffff;
+  --header-muted: #dcefeb;
+  --header-line: #24524e;
   --error: #a3332b;
+  --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --heading-font: var(--font);
+  --radius: 10px;
+  /* A 9-slice border-image for GroupBox, its centre ornament, and how big they draw (1 = the art's own pixels). */
+  --frame: none;
+  --frame-ornament: none;
+  --frame-scale: 1;
   color-scheme: light;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  line-height: 1.45;
 }
 
+/* Teal's own dark variant. Only Teal follows the system's dark mode, so other themes always inherit the light values. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-theme='teal'] {
     --bg: #161a1a;
-    --card: #1f2524;
+    --surface: #1f2524;
+    --field: #161a1a;
+    --preview: #161a1a;
     --text: #e9e6dd;
     --muted: #a19d92;
     --line: #34403e;
     --accent: #5fb3aa;
     --accent-text: #0e1414;
+    --badge: #23403d;
+    --badge-text: #bfe3de;
+    --header: #1f2524;
+    --header-text: #e9e6dd;
+    --header-muted: #a19d92;
+    --header-line: #34403e;
     --error: #ff8a7f;
     color-scheme: dark;
   }
+}
+
+/* Parchment and knotwork; the colours are taken from paper-tinted.webp and the frame. */
+:root[data-theme='medieval'] {
+  --bg: #d2a76d;
+  --bg-image: url('./themes/medieval/paper-tinted.webp');
+  --surface: rgb(248 228 190 / 0.55);
+  --field: rgb(255 246 226 / 0.75);
+  --preview: rgb(110 70 30 / 0.12);
+  --text: #3a2513;
+  --muted: #4f331b;
+  --line: #9c7445;
+  --accent: #6a2414;
+  --accent-text: #f6e6c4;
+  --badge: #8a5a2b;
+  --badge-text: #f6e6c4;
+  --header: #4a2e17;
+  --header-text: #f6e6c4;
+  --header-muted: #e2c99c;
+  --header-line: #c99a5b;
+  --error: #7a140c;
+  --font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --heading-font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --radius: 4px;
+  --frame: url('./themes/medieval/frame.png');
+  --frame-ornament: url('./themes/medieval/frame-ornament.png');
+  /* It only shrinks: a value above 1 is drawn at 1, since the art blurs. */
+  --frame-scale: 1;
+}
+
+@media (max-width: 480px) {
+  :root[data-theme='medieval'] { --frame-scale: 0.6; }
+}
+
+:root {
+  font-family: var(--font);
+  line-height: 1.45;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background: var(--bg) var(--bg-image) repeat;
   color: var(--text);
 }
 
@@ -40,59 +109,126 @@ main {
   padding: 24px 16px 48px;
 }
 
-h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1, h2, h3 { margin: 0; line-height: 1.2; font-family: var(--heading-font); }
 h1 { font-size: 1.8rem; }
+h2 { font-size: 1.15rem; }
 
 .top {
+  background: var(--header);
+  color: var(--header-text);
+  border-bottom: 3px solid var(--header-line);
+}
+.top-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
 }
-.top p { margin: 4px 0 0; color: var(--muted); }
+.top p { margin: 4px 0 0; color: var(--header-muted); }
+.top label { color: var(--header-muted); }
+.top button.link { color: var(--header-text); }
+.top-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.who { display: flex; align-items: center; gap: 10px; }
+
+.theme-picker { flex-direction: row; align-items: center; gap: 8px; }
+
+.badge {
+  background: var(--badge);
+  color: var(--badge-text);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+}
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 16px;
 }
 
-.card {
-  background: var(--card);
+/* GroupBox: a plain card unless a theme gives it a frame. */
+.group-box {
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
+.group-box-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.group-box-header small { color: var(--muted); }
+.group-box-ornament { display: none; }
 
-.card header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.card small { color: var(--muted); }
+/*
+ * frame.png is a 9-slice of 43 px corners. The band is the outer 27 px of each 43 px side; the inner 16 px is the
+ * corner knots' overhang, so the box's surface reaches 16/43 of the border under it to meet the band. Every size
+ * below is a fraction of --frame-size, so the whole frame scales together.
+ */
+:root[data-theme='medieval'] .group-box {
+  --frame-size: calc(43px * min(var(--frame-scale), 1));
+  position: relative;
+  isolation: isolate;
+  background: none;
+  border: var(--frame-size) solid transparent;
+  border-image: var(--frame) 43 / var(--frame-size) round;
+  border-radius: 0;
+  padding: 0 4px 4px;
+}
+:root[data-theme='medieval'] .group-box::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--frame-size) * -16 / 43);
+  z-index: -1;
+  background: var(--surface);
+}
+:root[data-theme='medieval'] .group-box-ornament {
+  display: block;
+  position: absolute;
+  left: 50%;
+  width: calc(var(--frame-size) * 16 / 43);
+  height: calc(var(--frame-size) * 27 / 43);
+  background: var(--frame-ornament) center / 100% 100%;
+  transform: translateX(-50%);
+}
+:root[data-theme='medieval'] .group-box-ornament.top { top: calc(var(--frame-size) * -1); transform: translateX(-50%) scaleY(-1); }
+:root[data-theme='medieval'] .group-box-ornament.bottom { bottom: calc(var(--frame-size) * -1); }
+:root[data-theme='medieval'] .group-box-header { justify-content: center; flex-direction: column; align-items: center; gap: 0; }
+:root[data-theme='medieval'] .grid { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }
 
-.sign-in { max-width: 360px; }
+.sign-in { max-width: 380px; }
+.guest-choice { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.read-only-note { margin: 0; font-size: 0.9rem; color: var(--muted); font-style: italic; }
 
 label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
 
-input {
+input, select {
   font: inherit;
   color: var(--text);
-  background: var(--bg);
+  background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: calc(var(--radius) * 0.6);
   padding: 6px 8px;
 }
 input[aria-invalid='true'] { border-color: var(--error); }
 input[type='color'] { padding: 0; width: 44px; height: 32px; cursor: pointer; }
+input:disabled, select:disabled { cursor: default; }
+
+fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
+fieldset:disabled .tint button { visibility: hidden; }
 
 .fields { display: flex; flex-direction: column; gap: 10px; }
+.field, .problems { display: flex; flex-direction: column; gap: 4px; }
 .tint { display: flex; align-items: center; gap: 10px; color: var(--text); }
 
 button {
   font: inherit;
   border: none;
-  border-radius: 6px;
+  border-radius: calc(var(--radius) * 0.6);
   padding: 8px 14px;
   background: var(--accent);
   color: var(--accent-text);
@@ -107,10 +243,10 @@ button.link { background: none; color: var(--accent); padding: 0; text-decoratio
   justify-content: center;
   gap: 12px;
   min-height: 72px;
-  background: var(--bg);
-  border-radius: 8px;
+  background: var(--preview);
+  border-radius: calc(var(--radius) * 0.8);
   color: var(--text);
 }
 
 .error { color: var(--error); font-size: 0.85rem; }
-.banner { border: 1px solid var(--error); border-radius: 8px; padding: 8px 12px; }
+.banner { border: 1px solid var(--error); border-radius: calc(var(--radius) * 0.8); padding: 8px 12px; }

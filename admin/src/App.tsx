@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
-import { loadFish, savedToken, SignedOut, signOut } from './api.ts'
+import { loadFish, savedSession, type Session, SignedOut, signOut } from './api.ts'
 import { FishEditor } from './FishEditor.tsx'
 import type { FishList, LakeFish } from './fish.ts'
 import { SignInForm } from './SignInForm.tsx'
+import { ThemePicker } from './ThemePicker.tsx'
 
 export default function App() {
-  const [token, setToken] = useState<string | null>(savedToken)
+  const [session, setSession] = useState<Session | null>(savedSession)
   const [list, setList] = useState<FishList | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const leave = useCallback(() => {
     signOut()
-    setToken(null)
+    setSession(null)
     setList(null)
   }, [])
 
@@ -24,6 +25,7 @@ export default function App() {
     [leave],
   )
 
+  const token = session?.token
   useEffect(() => {
     if (!token) return
     let current = true
@@ -43,27 +45,48 @@ export default function App() {
     })
   }
 
+  const readOnly = session?.role !== 'editor'
+
   return (
-    <main>
+    <>
       <header className="top">
-        <div>
-          <h1>Lake fish</h1>
-          <p>Change a fish's tint or size, then tap Refresh in the game.</p>
+        <div className="top-inner">
+          <div>
+            <h1>Lake fish</h1>
+            <p>Change a fish's tint or size, then tap Refresh in the game.</p>
+          </div>
+          <div className="top-actions">
+            <ThemePicker />
+            {session && (
+              <span className="who">
+                {session.role === 'guest' && <span className="badge">Guest · read only</span>}
+                <button type="button" className="link" onClick={leave}>{session.role === 'guest' ? 'Sign in' : 'Sign out'}</button>
+              </span>
+            )}
+          </div>
         </div>
-        {token && <button className="link" onClick={leave}>Sign out</button>}
       </header>
 
-      {error && <p className="error banner" role="alert">{error}</p>}
+      <main>
+        {error && <p className="error banner" role="alert">{error}</p>}
 
-      {!token && <SignInForm onSignedIn={t => { setError(null); setToken(t) }} />}
-      {token && !list && !error && <p>Loading fish…</p>}
-      {token && list && (
-        <section className="grid">
-          {list.fish.map(fish => (
-            <FishEditor key={`${fish.id}-${fish.updatedAt}`} token={token} fish={fish} onSaved={replace} onFailed={showFailure} />
-          ))}
-        </section>
-      )}
-    </main>
+        {!session && <SignInForm onSignedIn={s => { setError(null); setSession(s) }} />}
+        {session && !list && !error && <p>Loading fish…</p>}
+        {session && list && (
+          <div className="grid">
+            {list.fish.map(fish => (
+              <FishEditor
+                key={`${fish.id}-${fish.updatedAt}`}
+                token={session.token}
+                fish={fish}
+                readOnly={readOnly}
+                onSaved={replace}
+                onFailed={showFailure}
+              />
+            ))}
+          </div>
+        )}
+      </main>
+    </>
   )
 }

@@ -11,15 +11,21 @@ public static class AdminEndpoints
         var admin = app.MapGroup("/admin");
 
         admin.MapPost("/login", SignIn)
+            .AllowAnonymous()
             .RequireRateLimiting(AdminSignIn.LoginRateLimitPolicy)
-            .WithSummary("Exchanges the admin's username and password for a bearer token.");
+            .WithSummary("Exchanges the admin's username and password for an editor bearer token.");
+
+        admin.MapPost("/guest", SignInAsGuest)
+            .AllowAnonymous()
+            .RequireRateLimiting(AdminSignIn.GuestRateLimitPolicy)
+            .WithSummary("A read-only guest bearer token, without a password.");
 
         admin.MapGet("/fish", GetFish)
-            .RequireAuthorization()
+            .RequireAuthorization(AdminRoles.ReadFishPolicy)
             .WithSummary("Every lake fish, for the admin site.");
 
         admin.MapPut("/fish/{id}", EditFish)
-            .RequireAuthorization()
+            .RequireAuthorization(AdminRoles.EditFishPolicy)
             .WithSummary("Changes a fish's tint and size range.");
     }
 
@@ -28,10 +34,16 @@ public static class AdminEndpoints
         var token = signIn.TrySignIn(login);
         if (token is null)
         {
-            log.LogWarning("Admin sign-in refused for username {Username}", login.Username);
+            log.LogWarning("Admin sign-in refused: wrong username or password");
             return Results.Unauthorized();
         }
         return Results.Ok(token);
+    }
+
+    private static AdminToken SignInAsGuest(AdminSignIn signIn, ILogger<AdminSignIn> log)
+    {
+        log.LogInformation("Guest signed in, read only");
+        return signIn.SignInAsGuest();
     }
 
     private static async Task<FishList> GetFish(FishDb db, CancellationToken cancel) =>
@@ -42,11 +54,17 @@ public static class AdminEndpoints
     {
         var problems = FishEditRules.Problems(edit);
         if (problems.Count > 0)
+        {
+            log.LogWarning("Edit of fish {FishId} refused: {Fields} broke the rules", id, problems.Keys);
             return Results.ValidationProblem(problems);
+        }
 
         var record = await db.Fish.FindAsync([id], cancel);
         if (record is null)
+        {
+            log.LogWarning("Edit refused: no fish {FishId}", id);
             return Results.NotFound();
+        }
 
         record.Apply(edit, clock.GetUtcNow().UtcDateTime);
         await db.SaveChangesAsync(cancel);

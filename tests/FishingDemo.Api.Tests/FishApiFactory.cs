@@ -16,6 +16,8 @@ public sealed class FishApiFactory : WebApplicationFactory<Program>, IAsyncLifet
     public const string AdminUsername = "test-admin";
     public const string AdminPassword = "test-password";
 
+    private Task<string>? _editorToken;
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
     public async Task InitializeAsync() => await _postgres.StartAsync();
@@ -36,14 +38,30 @@ public sealed class FishApiFactory : WebApplicationFactory<Program>, IAsyncLifet
         builder.UseSetting("Jwt:SigningKey", Convert.ToBase64String(new byte[32]));
     }
 
-    public async Task<HttpClient> SignedInClient()
+    /// <summary>
+    /// Signs in once per factory and reuses the token: sign-in is limited to 5 a minute, and the test server's requests
+    /// all share one address.
+    /// </summary>
+    public async Task<HttpClient> SignedInClient() =>
+        ClientWith(await (_editorToken ??= TokenFrom(client =>
+            client.PostAsJsonAsync("/admin/login", new AdminLogin(AdminUsername, AdminPassword)))));
+
+    public async Task<HttpClient> GuestClient() =>
+        ClientWith(await TokenFrom(client => client.PostAsync("/admin/guest", null)));
+
+    private async Task<string> TokenFrom(Func<HttpClient, Task<HttpResponseMessage>> signIn)
     {
-        var client = CreateClient();
-        var response = await client.PostAsJsonAsync("/admin/login", new AdminLogin(AdminUsername, AdminPassword));
+        var response = await signIn(CreateClient());
         response.EnsureSuccessStatusCode();
         var token = await response.Content.ReadFromJsonAsync<AdminToken>()
-            ?? throw new InvalidOperationException("The login answered with no token.");
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Token);
+            ?? throw new InvalidOperationException("The sign-in answered with no token.");
+        return token.Token;
+    }
+
+    private HttpClient ClientWith(string token)
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return client;
     }
 }

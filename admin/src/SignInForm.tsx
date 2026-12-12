@@ -1,28 +1,33 @@
 import { useState, type FormEvent } from 'react'
-import { signIn } from './api.ts'
+import { signIn, signInAsGuest, type Session } from './api.ts'
+import { GroupBox } from './GroupBox.tsx'
 
-export function SignInForm({ onSignedIn }: { onSignedIn: (token: string) => void }) {
+export function SignInForm({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  async function submit(event: FormEvent) {
-    event.preventDefault()
+  async function attempt(start: () => Promise<Session>) {
     setBusy(true)
     setError(null)
     try {
-      onSignedIn(await signIn(username, password))
+      onSignedIn(await start())
     } catch (failure) {
+      console.error(failure)
       setError(failure instanceof Error ? failure.message : String(failure))
     } finally {
       setBusy(false)
     }
   }
 
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    await attempt(() => signIn(username, password))
+  }
+
   return (
-    <form className="card sign-in" onSubmit={submit}>
-      <h2>Sign in</h2>
+    <GroupBox as="form" className="sign-in" title="Sign in" onSubmit={submit}>
       <label>
         Username
         <input value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" required />
@@ -39,6 +44,13 @@ export function SignInForm({ onSignedIn }: { onSignedIn: (token: string) => void
       </label>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-    </form>
+      <p className="guest-choice">
+        Just looking?{' '}
+        <button type="button" className="link" disabled={busy} onClick={() => attempt(signInAsGuest)}>
+          Continue as a guest
+        </button>{' '}
+        to see the fish without changing them.
+      </p>
+    </GroupBox>
   )
 }
