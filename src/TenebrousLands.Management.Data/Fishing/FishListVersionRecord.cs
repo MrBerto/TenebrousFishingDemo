@@ -4,7 +4,7 @@ namespace TenebrousLands.Management.Data.Fishing;
 /// The one row that holds the list's version. A deleted fish leaves no <c>UpdatedAt</c> behind, so the version is
 /// kept here, moved forward in the same transaction as every add, edit and delete.
 /// </summary>
-public sealed class FishListVersionRecord
+internal sealed class FishListVersionRecord
 {
     public const int OnlyId = 1;
 

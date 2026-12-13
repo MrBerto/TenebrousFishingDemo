@@ -1,6 +1,5 @@
 using Microsoft.Net.Http.Headers;
 using TenebrousLands.Management.Contracts.Fishing;
-using TenebrousLands.Management.Data;
 using TenebrousLands.Management.Data.Fishing;
 
 namespace TenebrousLands.Management.Api.Fishing;
@@ -15,9 +14,9 @@ public static class FishGameEndpoints
             .WithSummary("Every fish, default and custom, for the game. Answers 304 when If-None-Match matches the current version.");
     }
 
-    private static async Task<IResult> GetFishForTheGame(HttpContext http, ManagementDb db, CancellationToken cancel)
+    private static async Task<IResult> GetFishForTheGame(HttpContext http, IFishRepository fishRepository, CancellationToken cancel)
     {
-        var list = await db.LoadFishListAsync(cancel);
+        var list = await fishRepository.LoadListAsync(cancel);
         var etag = FishListETag.For(list);
 
         http.Response.Headers.ETag = etag;

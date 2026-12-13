@@ -6,6 +6,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TenebrousLands.Management.Api.Tests/TenebrousLands.Management.Api.Tests.csproj" />
+    <Project Path="tests/TenebrousLands.Management.Api.UnitTests/TenebrousLands.Management.Api.UnitTests.csproj" />
     <Project Path="tests/TenebrousLands.Management.Contracts.Tests/TenebrousLands.Management.Contracts.Tests.csproj" />
   </Folder>
 </Solution>

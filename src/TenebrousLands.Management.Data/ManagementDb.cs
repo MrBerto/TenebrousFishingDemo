@@ -9,8 +9,8 @@ namespace TenebrousLands.Management.Data;
 /// </summary>
 public sealed class ManagementDb(DbContextOptions<ManagementDb> options) : DbContext(options)
 {
-    public DbSet<FishRecord> Fish => Set<FishRecord>();
-    public DbSet<FishListVersionRecord> FishListVersion => Set<FishListVersionRecord>();
+    internal DbSet<FishRecord> Fish => Set<FishRecord>();
+    internal DbSet<FishListVersionRecord> FishListVersion => Set<FishListVersionRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

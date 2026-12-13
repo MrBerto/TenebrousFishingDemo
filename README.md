@@ -42,10 +42,10 @@ flowchart LR
 | --- | --- |
 | [`contracts/`](contracts/) | The JSON of `GET /fish`, with a sample both sides test against |
 | [`src/TenebrousLands.Management.Contracts`](src/TenebrousLands.Management.Contracts/) | What the API **and the Unity game** share, one folder per module. `Fishing/`: the fish classes, the edit rules and the default fish. .NET Standard 2.1, C# 9, no dependencies, and also a Unity package. |
-| [`src/TenebrousLands.Management.Data`](src/TenebrousLands.Management.Data/) | The database: `ManagementDb` (EF Core + PostgreSQL), each module's tables and queries in its own folder, and the migrations |
+| [`src/TenebrousLands.Management.Data`](src/TenebrousLands.Management.Data/) | The database: `ManagementDb` (EF Core + PostgreSQL), each module's tables and repository in its own folder, and the migrations |
 | [`src/TenebrousLands.Management.Api`](src/TenebrousLands.Management.Api/) | The API: admin sign-in in `Admin/`, each module's endpoints in its own folder (`Fishing/`) |
 | [`admin/`](admin/) | The admin site: React + TypeScript on Vite. See [The admin site's folders](#the-admin-sites-folders). Pictures of the base fish are in `admin/public/fish/`. |
-| [`tests/`](tests/) | xUnit: the rules and contract, and the API against a real PostgreSQL in Docker |
+| [`tests/`](tests/) | xUnit: the rules and contract (`Contracts.Tests`), the endpoints against a fake repository (`Api.UnitTests`, no Docker), and the whole API against a real PostgreSQL in Docker (`Api.Tests`) |
 | [`.github/workflows/`](.github/workflows/) | CI: build, test, lint, Docker image |
 | [`docs/`](docs/) | How-tos, such as [changing the admin password](docs/admin-password.md), [changing the database](docs/database-migrations.md), [adding the fish pictures](docs/fish-pictures.md) and [the settings a deployed environment needs](docs/deploy-settings.md) |
 
@@ -57,7 +57,7 @@ A module is one part of the game the site manages, and it is a folder on each si
 | --- | --- |
 | Admin site | `admin/src/Modules/Fishing/`: its page, its forms, its types and its endpoints, listed in `admin/src/modules.ts` |
 | API | `src/TenebrousLands.Management.Api/Fishing/`, mapped in `Program.cs` with `MapFishingModule()` |
-| Database | `src/TenebrousLands.Management.Data/Fishing/`, added to `ManagementDb` with `AddFishing()` |
+| Database | `src/TenebrousLands.Management.Data/Fishing/`: its tables, added to `ManagementDb` with `AddFishing()`, and `IFishRepository`, registered in `ManagementDataSetup` |
 | Contracts | `src/TenebrousLands.Management.Contracts/Fishing/`, when the game needs the module's classes |
 
 A new module adds the same folders and one entry in each of those lists. The sign-in, the roles, the theme, the header
@@ -143,15 +143,29 @@ environment sets its own through environment variables. To change the password, 
 [docs/admin-password.md](docs/admin-password.md). To look without signing in, click **Continue as a guest**: you
 see every fish but can change none.
 
-Tests: `dotnet test` (the API tests need Docker running), and `npm run lint && npm run build` in `admin/`.
+Tests: `dotnet test` runs them all (the integration tests in `Api.Tests` need Docker running), and
+`npm run lint && npm run build` in `admin/` checks the site. Without Docker, the endpoint tests still run on their own
+in a few seconds:
+
+```powershell
+dotnet test tests/TenebrousLands.Management.Api.UnitTests
+```
+
+It ends with a line starting `Passed!` and the number of tests. If it fails with "file is locked by
+TenebrousLands.Management.Api", the API is running from the same build: stop it (Ctrl+C in its terminal) and run the
+tests again.
 
 ## Design choices and trade-offs
 
 - **Modules share the frame, not each other.** One sign-in, one pair of roles, one database and one theme serve every
   module; a module's own code stays in its folder on each side and never reaches into another module's. The roles'
   policies (`read`, `edit`) apply to every module, so a new module needs no new sign-in work.
-- **The database is its own project.** The API only maps endpoints; the tables, the queries that keep the fish list's
-  version in step, and the migrations are in the Data project, so tests and tools can use them without the web host.
+- **The database is its own project, behind a repository per module.** The API's endpoints check the rules and call
+  `IFishRepository`; the tables, the queries that keep the fish list's version in step, and the migrations are in the
+  Data project. The records and tables are `internal` to it and the repository speaks the shared contract classes, so
+  the compiler, not only review, keeps database code out of the API, and an endpoint can be tested against a fake
+  repository. EF Core's `DbContext` is already a unit of work, so there is no generic `IRepository<T>` on top of it:
+  each repository names the operations its module needs.
 - **One contract, compiled into both sides.** The fish classes and edit rules are a dependency-free .NET Standard 2.1
   library that the API references as a project and Unity loads as a package. The game applies the same rules to
   whatever it loads, so a bad list can never reach the lake. The admin site mirrors the rules in TypeScript for instant
@@ -184,7 +198,10 @@ Tests: `dotnet test` (the API tests need Docker running), and `npm run lint && n
   [`admin/src/index.css`](admin/src/index.css). Teal sets them all and follows the system's dark mode; Medieval
   inherits Teal and overrides what it changes. The medieval group box frame is a 9-slice `border-image` that
   [`build-frame.ps1`](admin/src/Theme/medieval/build-frame.ps1) assembles from the corner and band pieces.
-- **Tests against real PostgreSQL** (Testcontainers), not an in-memory fake, so CI exercises what production runs.
+- **Two layers of API tests.** The integration tests run the whole API against real PostgreSQL (Testcontainers), not
+  an in-memory fake, so CI exercises what production runs. The endpoint tests swap in a fake `IFishRepository` to
+  cover what a real database cannot be made to do on cue: a fish deleted by another editor between the check and the
+  change, or the database failing, and they prove a refused request never reaches the repository.
 
 ## Known limitations
 

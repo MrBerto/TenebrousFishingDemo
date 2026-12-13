@@ -7,8 +7,8 @@ export function loadFish(token: string): Promise<FishList> {
   return get<FishList>('/admin/fish', token)
 }
 
-export function addCustomFish(token: string, fish: NewCustomFish): Promise<Fish> {
-  return post<Fish>('/admin/fish', token, fish, fishFormFields)
+export function addCustomFish(token: string, newFish: NewCustomFish): Promise<Fish> {
+  return post<Fish>('/admin/fish', token, newFish, fishFormFields)
 }
 
 export function editFish(token: string, id: string, edit: FishEdit): Promise<Fish> {

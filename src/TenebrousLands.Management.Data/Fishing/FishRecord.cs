@@ -6,7 +6,7 @@ namespace TenebrousLands.Management.Data.Fishing;
 /// A fish as stored, default or custom. Kept apart from <see cref="Fish"/> so the table can change without
 /// changing what the game reads.
 /// </summary>
-public sealed class FishRecord
+internal sealed class FishRecord
 {
     public const string CustomIdPrefix = "custom-";
 

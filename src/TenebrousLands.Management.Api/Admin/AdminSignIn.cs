@@ -109,7 +109,8 @@ public static class AdminSignInSetup
             limiter.OnRejected = (rejected, _) =>
             {
                 var http = rejected.HttpContext;
-                http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(AdminSignIn)).LogWarning(
+                var log = http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(AdminSignInSetup));
+                log.LogWarning(
                     "Rate limit refused {Method} {Path} from {Address}",
                     http.Request.Method, http.Request.Path, ClientAddress(http));
                 return ValueTask.CompletedTask;

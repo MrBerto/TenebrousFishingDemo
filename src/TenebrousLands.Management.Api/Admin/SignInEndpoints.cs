@@ -18,20 +18,24 @@ public static class SignInEndpoints
             .WithSummary("A read-only guest bearer token, without a password.");
     }
 
-    private static IResult SignIn(AdminLogin login, AdminSignIn signIn, ILogger<AdminSignIn> log)
+    private static IResult SignIn(AdminLogin login, AdminSignIn signIn, ILoggerFactory loggerFactory)
     {
         var token = signIn.TrySignIn(login);
         if (token is null)
         {
-            log.LogWarning("Admin sign-in refused: wrong username or password");
+            LoggerFrom(loggerFactory).LogWarning("Admin sign-in refused: wrong username or password");
             return Results.Unauthorized();
         }
         return Results.Ok(token);
     }
 
-    private static AdminToken SignInAsGuest(AdminSignIn signIn, ILogger<AdminSignIn> log)
+    private static AdminToken SignInAsGuest(AdminSignIn signIn, ILoggerFactory loggerFactory)
     {
-        log.LogInformation("Guest signed in, read only");
+        LoggerFrom(loggerFactory).LogInformation("Guest signed in, read only");
         return signIn.SignInAsGuest();
     }
+
+    /// <summary>Every handler here logs under this class's name.</summary>
+    private static ILogger LoggerFrom(ILoggerFactory loggerFactory) =>
+        loggerFactory.CreateLogger(typeof(SignInEndpoints));
 }

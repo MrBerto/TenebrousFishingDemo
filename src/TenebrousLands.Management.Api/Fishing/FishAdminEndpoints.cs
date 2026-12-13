@@ -1,42 +1,45 @@
 using TenebrousLands.Management.Api.Admin;
 using TenebrousLands.Management.Contracts.Fishing;
-using TenebrousLands.Management.Data;
 using TenebrousLands.Management.Data.Fishing;
 
 namespace TenebrousLands.Management.Api.Fishing;
 
-/// <summary>The admin site's fish endpoints: everyone signed in reads the list, only an editor changes it.</summary>
+/// <summary>
+/// The admin site's fish endpoints: everyone signed in reads the list, only an editor changes it. Each checks the
+/// request against <see cref="FishEditRules"/> and leaves the storing to <see cref="IFishRepository"/>.
+/// </summary>
 public static class FishAdminEndpoints
 {
     public static void MapFishAdminEndpoints(this WebApplication app)
     {
-        var fish = app.MapGroup("/admin/fish");
+        var fishRoutes = app.MapGroup("/admin/fish");
 
-        fish.MapGet("", GetFish)
+        fishRoutes.MapGet("", GetFish)
             .RequireAuthorization(AdminRoles.ReadPolicy)
             .WithSummary("Every fish, default and custom, for the admin site.");
 
-        fish.MapPost("", AddCustomFish)
+        fishRoutes.MapPost("", AddCustomFish)
             .RequireAuthorization(AdminRoles.EditPolicy)
             .WithSummary("Adds a custom fish based on one of the base fish.");
 
-        fish.MapPut("/{id}", EditFish)
+        fishRoutes.MapPut("/{id}", EditFish)
             .RequireAuthorization(AdminRoles.EditPolicy)
             .WithSummary("Changes a fish's tint and size range, and a custom fish's name.");
 
-        fish.MapDelete("/{id}", DeleteCustomFish)
+        fishRoutes.MapDelete("/{id}", DeleteCustomFish)
             .RequireAuthorization(AdminRoles.EditPolicy)
             .WithSummary("Deletes a custom fish. The default fish cannot be deleted.");
     }
 
-    private static async Task<FishList> GetFish(ManagementDb db, CancellationToken cancel) =>
-        await db.LoadFishListAsync(cancel);
+    private static async Task<FishList> GetFish(IFishRepository fishRepository, CancellationToken cancel) =>
+        await fishRepository.LoadListAsync(cancel);
 
     private static async Task<IResult> AddCustomFish(
-        NewCustomFish newFish, ManagementDb db, TimeProvider clock, ILogger<NewCustomFish> log, CancellationToken cancel)
+        NewCustomFish newFish, IFishRepository fishRepository, ILoggerFactory loggerFactory, CancellationToken cancel)
     {
+        var log = LoggerFrom(loggerFactory);
         var problems = FishEditRules.Problems(newFish);
-        if (problems.Count == 0 && await db.IsFishNameTakenAsync(newFish.Name, exceptId: null, cancel))
+        if (problems.Count == 0 && await fishRepository.IsNameTakenAsync(newFish.Name, exceptId: null, cancel))
             problems[FishEditRules.NameField] = [NameTakenMessage(newFish.Name)];
         if (problems.Count > 0)
         {
@@ -44,7 +47,7 @@ public static class FishAdminEndpoints
             return Results.ValidationProblem(problems);
         }
 
-        var customCount = await db.CountCustomFishAsync(cancel);
+        var customCount = await fishRepository.CountCustomAsync(cancel);
         if (customCount >= FishEditRules.MostCustomFish)
         {
             log.LogWarning("New custom fish refused: already {CustomCount} custom fish", customCount);
@@ -53,26 +56,24 @@ public static class FishAdminEndpoints
                 title: $"There are already {FishEditRules.MostCustomFish} custom fish. Delete one before adding another.");
         }
 
-        var record = await db.AddCustomFishAsync(newFish, clock.GetUtcNow().UtcDateTime, cancel);
+        var added = await fishRepository.AddCustomAsync(newFish, cancel);
 
         log.LogInformation(
             "Custom fish {FishId} added: {Name} on {BaseId}, tint {Tint}, size {MinSize}-{MaxSize}",
-            record.Id, record.Name, record.BaseId, record.Tint, record.MinSize, record.MaxSize);
-        return Results.Created($"/admin/fish/{record.Id}", record.ToFish());
+            added.Id, added.Name, added.BaseId, added.Tint, added.MinSize, added.MaxSize);
+        return Results.Created($"/admin/fish/{added.Id}", added);
     }
 
     private static async Task<IResult> EditFish(
-        string id, FishEdit edit, ManagementDb db, TimeProvider clock, ILogger<FishEdit> log, CancellationToken cancel)
+        string id, FishEdit edit, IFishRepository fishRepository, ILoggerFactory loggerFactory, CancellationToken cancel)
     {
-        var record = await db.FindFishAsync(id, cancel);
-        if (record is null)
-        {
-            log.LogWarning("Edit refused: no fish {FishId}", id);
-            return Results.NotFound();
-        }
+        var log = LoggerFrom(loggerFactory);
+        var current = await fishRepository.FindAsync(id, cancel);
+        if (current is null)
+            return NoSuchFish(log, "Edit", id);
 
-        var problems = FishEditRules.Problems(edit, record.ToFish());
-        if (problems.Count == 0 && await db.IsFishNameTakenAsync(edit.Name, exceptId: id, cancel))
+        var problems = FishEditRules.Problems(edit, current);
+        if (problems.Count == 0 && await fishRepository.IsNameTakenAsync(edit.Name, exceptId: id, cancel))
             problems[FishEditRules.NameField] = [NameTakenMessage(edit.Name)];
         if (problems.Count > 0)
         {
@@ -80,35 +81,46 @@ public static class FishAdminEndpoints
             return Results.ValidationProblem(problems);
         }
 
-        await db.EditFishAsync(record, edit, clock.GetUtcNow().UtcDateTime, cancel);
+        var edited = await fishRepository.EditAsync(id, edit, cancel);
+        if (edited is null)
+            return NoSuchFish(log, "Edit", id);
 
         log.LogInformation(
             "Fish {FishId} edited: {Name}, tint {Tint}, size {MinSize}-{MaxSize}",
-            id, record.Name, record.Tint, record.MinSize, record.MaxSize);
-        return Results.Ok(record.ToFish());
+            id, edited.Name, edited.Tint, edited.MinSize, edited.MaxSize);
+        return Results.Ok(edited);
     }
 
     private static async Task<IResult> DeleteCustomFish(
-        string id, ManagementDb db, TimeProvider clock, ILogger<FishRecord> log, CancellationToken cancel)
+        string id, IFishRepository fishRepository, ILoggerFactory loggerFactory, CancellationToken cancel)
     {
-        var record = await db.FindFishAsync(id, cancel);
-        if (record is null)
-        {
-            log.LogWarning("Delete refused: no fish {FishId}", id);
-            return Results.NotFound();
-        }
-        if (!record.IsCustom)
+        var log = LoggerFrom(loggerFactory);
+        var current = await fishRepository.FindAsync(id, cancel);
+        if (current is null)
+            return NoSuchFish(log, "Delete", id);
+        if (!current.IsCustom)
         {
             log.LogWarning("Delete refused: {FishId} is a default fish", id);
             return Results.Problem(
                 statusCode: StatusCodes.Status409Conflict,
-                title: $"{record.Name} is a default fish. Only custom fish can be deleted.");
+                title: $"{current.Name} is a default fish. Only custom fish can be deleted.");
         }
 
-        await db.DeleteFishAsync(record, clock.GetUtcNow().UtcDateTime, cancel);
+        if (!await fishRepository.DeleteAsync(id, cancel))
+            return NoSuchFish(log, "Delete", id);
 
-        log.LogInformation("Custom fish {FishId} deleted: {Name}", id, record.Name);
+        log.LogInformation("Custom fish {FishId} deleted: {Name}", id, current.Name);
         return Results.NoContent();
+    }
+
+    /// <summary>Every handler here logs under this class's name, whatever request or dependency it handles.</summary>
+    private static ILogger LoggerFrom(ILoggerFactory loggerFactory) =>
+        loggerFactory.CreateLogger(typeof(FishAdminEndpoints));
+
+    private static IResult NoSuchFish(ILogger log, string action, string id)
+    {
+        log.LogWarning("{Action} refused: no fish {FishId}", action, id);
+        return Results.NotFound();
     }
 
     private static string NameTakenMessage(string name) =>

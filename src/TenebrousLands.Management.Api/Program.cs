@@ -38,5 +38,5 @@ await app.MigrateDatabaseIfConfiguredAsync();
 
 app.Run();
 
-/// <summary>Visible to the integration tests' <c>WebApplicationFactory</c>.</summary>
+/// <summary>Visible to the tests' <c>WebApplicationFactory</c>, in the integration and the endpoint tests.</summary>
 public partial class Program;

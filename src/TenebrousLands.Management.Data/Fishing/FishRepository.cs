@@ -4,18 +4,15 @@ using TenebrousLands.Management.Contracts.Fishing;
 
 namespace TenebrousLands.Management.Data.Fishing;
 
-/// <summary>
-/// Every read and change of the fish list. A change moves the list's version forward in the same transaction, so the
-/// callers check the rules and never touch the tables themselves.
-/// </summary>
-public static class FishListQueries
+/// <summary><see cref="IFishRepository"/> on <see cref="ManagementDb"/>. One per request, like the context it uses.</summary>
+internal sealed class FishRepository(ManagementDb db, TimeProvider clock) : IFishRepository
 {
     /// <summary>
     /// The version is read before the fish. A change that lands in between then pairs newer fish with the older
     /// version, which only costs the game one more download; the other order could pair older fish with the newer
     /// version, and the game would keep the old fish behind a 304.
     /// </summary>
-    public static async Task<FishList> LoadFishListAsync(this ManagementDb db, CancellationToken cancel)
+    public async Task<FishList> LoadListAsync(CancellationToken cancel)
     {
         var version = await db.FishListVersion.AsNoTracking()
             .Where(v => v.Id == FishListVersionRecord.OnlyId)
@@ -29,46 +26,53 @@ public static class FishListQueries
         };
     }
 
-    /// <summary>The fish to edit or delete, tracked so <see cref="EditFishAsync"/> and <see cref="DeleteFishAsync"/> can save it.</summary>
-    public static async Task<FishRecord?> FindFishAsync(this ManagementDb db, string id, CancellationToken cancel) =>
-        await db.Fish.FindAsync([id], cancel);
+    /// <summary>Tracked, so an <see cref="EditAsync"/> or <see cref="DeleteAsync"/> in the same request finds it without asking again.</summary>
+    public async Task<Fish?> FindAsync(string id, CancellationToken cancel) =>
+        (await db.Fish.FindAsync([id], cancel))?.ToFish();
 
-    /// <summary>Names are compared without case, so "Gold Carp" and "gold carp" are not two fish.</summary>
-    public static async Task<bool> IsFishNameTakenAsync(
-        this ManagementDb db, string name, string? exceptId, CancellationToken cancel)
+    public async Task<bool> IsNameTakenAsync(string name, string? exceptId, CancellationToken cancel)
     {
         var lowerName = FishEditRules.NormalizedName(name).ToLowerInvariant();
         return await db.Fish.AnyAsync(f => f.Id != exceptId && f.Name.ToLower() == lowerName, cancel);
     }
 
-    public static async Task<int> CountCustomFishAsync(this ManagementDb db, CancellationToken cancel) =>
+    public async Task<int> CountCustomAsync(CancellationToken cancel) =>
         await db.Fish.CountAsync(f => f.IsCustom, cancel);
 
-    /// <summary>Adds a custom fish that <see cref="FishEditRules"/> has already accepted, with a new id.</summary>
-    public static async Task<FishRecord> AddCustomFishAsync(
-        this ManagementDb db, NewCustomFish newFish, DateTime nowUtc, CancellationToken cancel)
+    public async Task<Fish> AddCustomAsync(NewCustomFish newFish, CancellationToken cancel)
     {
-        var id = await NewCustomFishIdAsync(db, cancel);
-        return await db.ChangeFishListAsync(
-            nowUtc, version => db.Fish.Add(FishRecord.NewCustom(id, newFish, version)).Entity, cancel);
+        var id = await NewCustomIdAsync(cancel);
+        var record = await ChangeListAsync(
+            version => db.Fish.Add(FishRecord.NewCustom(id, newFish, version)).Entity, cancel);
+        return record.ToFish();
     }
 
-    /// <summary>Applies an edit that <see cref="FishEditRules"/> has already accepted to a fish from <see cref="FindFishAsync"/>.</summary>
-    public static async Task EditFishAsync(
-        this ManagementDb db, FishRecord record, FishEdit edit, DateTime nowUtc, CancellationToken cancel) =>
-        await db.ChangeFishListAsync(nowUtc, version =>
+    public async Task<Fish?> EditAsync(string id, FishEdit edit, CancellationToken cancel)
+    {
+        var record = await db.Fish.FindAsync([id], cancel);
+        if (record is null)
+            return null;
+
+        await ChangeListAsync(version =>
         {
             record.Apply(edit, version);
             return record;
         }, cancel);
+        return record.ToFish();
+    }
 
-    /// <summary>Deletes a fish from <see cref="FindFishAsync"/>. Checking that it is a custom fish is the caller's.</summary>
-    public static async Task DeleteFishAsync(
-        this ManagementDb db, FishRecord record, DateTime nowUtc, CancellationToken cancel) =>
-        await db.ChangeFishListAsync(nowUtc, _ => db.Fish.Remove(record).Entity, cancel);
+    public async Task<bool> DeleteAsync(string id, CancellationToken cancel)
+    {
+        var record = await db.Fish.FindAsync([id], cancel);
+        if (record is null)
+            return false;
+
+        await ChangeListAsync(_ => db.Fish.Remove(record).Entity, cancel);
+        return true;
+    }
 
     /// <summary><c>custom-</c> and 8 random hex digits; drawn again in the unlikely case it is taken.</summary>
-    private static async Task<string> NewCustomFishIdAsync(ManagementDb db, CancellationToken cancel)
+    private async Task<string> NewCustomIdAsync(CancellationToken cancel)
     {
         while (true)
         {
@@ -83,9 +87,9 @@ public static class FishListQueries
     /// locked until the change commits, so two changes at once get two different versions, each later than the last.
     /// <paramref name="change"/> receives the new version, to stamp on the fish it touches, and returns that fish.
     /// </summary>
-    private static async Task<FishRecord> ChangeFishListAsync(
-        this ManagementDb db, DateTime nowUtc, Func<DateTime, FishRecord> change, CancellationToken cancel)
+    private async Task<FishRecord> ChangeListAsync(Func<DateTime, FishRecord> change, CancellationToken cancel)
     {
+        var nowUtc = clock.GetUtcNow().UtcDateTime;
         await using var transaction = await db.Database.BeginTransactionAsync(cancel);
         var versions = await db.Database.SqlQuery<DateTime>($"""
             UPDATE fish_list_version

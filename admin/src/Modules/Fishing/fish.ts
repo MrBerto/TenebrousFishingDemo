@@ -104,9 +104,9 @@ export function problemsWith(edit: FishEdit, current: Fish): FieldProblems {
 }
 
 /** The same rules as FishEditRules.Problems(newFish). */
-export function problemsWithNew(fish: NewCustomFish): FieldProblems {
-  const baseFish = findBaseFish(fish.baseId)
-  return baseFish ? editProblems(fish, baseFish) : unknownBase(fish.baseId)
+export function problemsWithNew(newFish: NewCustomFish): FieldProblems {
+  const baseFish = findBaseFish(newFish.baseId)
+  return baseFish ? editProblems(newFish, baseFish) : unknownBase(newFish.baseId)
 }
 
 function editProblems(edit: FishEdit, baseFish: BaseFish): FieldProblems {

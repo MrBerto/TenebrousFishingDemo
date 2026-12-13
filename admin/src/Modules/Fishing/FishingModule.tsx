@@ -12,12 +12,12 @@ const shownCategory = FishCategory.lakesAndRivers
 const shownBases = baseFishCatalog.filter(b => categoriesFor(b.water).includes(shownCategory))
 
 /** Each base fish's default fish, then its custom fish by name. A fish on a base the site does not know comes last. */
-function inShownOrder(fish: Fish[]): Fish[] {
+function inShownOrder(allFish: Fish[]): Fish[] {
   const baseOrder = (f: Fish) => {
     const index = baseFishCatalog.findIndex(b => b.id === f.baseId)
     return index === -1 ? baseFishCatalog.length : index
   }
-  return fish
+  return allFish
     .filter(f => f.categories.includes(shownCategory))
     .toSorted((a, b) =>
       baseOrder(a) - baseOrder(b) || Number(a.isCustom) - Number(b.isCustom) || a.name.localeCompare(b.name))
@@ -75,7 +75,7 @@ export function FishingModule({ session, onFailed, onSucceeded }: ModuleProps) {
   }
 
   if (!list) {
-    if (!loadFailed) return <p>Loading fish…</p>
+    if (!loadFailed) return <p role="status">Loading fish…</p>
     return (
       <p>
         The fish could not be loaded. <button type="button" className="link" onClick={tryAgain}>Try again</button>

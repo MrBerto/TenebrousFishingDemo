@@ -23,7 +23,8 @@ dotnet ef migrations add <Name> --project src/TenebrousLands.Management.Data --s
 
 It prints `Done.` and adds two files and a changed `ManagementDbModelSnapshot.cs` under `Migrations/`. Read the new
 migration before keeping it. `dotnet ef` builds both projects first, so a build error stops it before anything is
-written.
+written. If it prints only `Build failed.` while the API is running, the running API holds its files: stop it
+(Ctrl+C in its terminal) and run the command again.
 
 ## Checking it
 
@@ -39,5 +40,10 @@ It prints `No changes have been made to the model since the last migration.` whe
 ## A new module's tables
 
 Put the module's records and a `<Module>Model.cs` with an `Add<Module>(this ModelBuilder)` method in a new folder of
-the Data project, add a `DbSet` for each record and the `Add<Module>` call to `ManagementDb`, and add a migration as
-above. Give the tables names that start with the module's, so they are easy to tell apart in one database.
+the Data project, add an `internal` `DbSet` for each record and the `Add<Module>` call to `ManagementDb`, and add a
+migration as above. Give the tables names that start with the module's, so they are easy to tell apart in one
+database.
+
+The API never sees those tables. Give the module an `I<Module>Repository` interface that takes and returns the
+module's Contracts classes, an `internal` class that implements it on `ManagementDb`, and register the pair in
+`AddManagementData` in `ManagementDataSetup.cs`. The endpoints take the interface as a parameter.

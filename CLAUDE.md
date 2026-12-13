@@ -8,15 +8,28 @@ game itself lives in the private TenebrousLands repo (`Showcase/FishingShowcase`
 - `contracts/` — the JSON of `GET /fish`. The game and the API both test against the sample. Change it deliberately.
 - Stack: .NET 10 minimal API, EF Core + Npgsql, PostgreSQL; React + TypeScript (Vite); Docker; GitHub Actions; Azure
   (Container Apps, Static Web Apps, PostgreSQL).
-- Projects: `TenebrousLands.Management.Api` (endpoints, sign-in), `.Data` (`ManagementDb`, records, queries,
+- Projects: `TenebrousLands.Management.Api` (endpoints, sign-in), `.Data` (`ManagementDb`, records, repositories,
   migrations), `.Contracts` (shared with Unity). Database code goes in Data, never in the API.
+- The API reaches the database only through a module's repository interface (`IFishRepository`), injected into the
+  endpoint. No `ManagementDb`, `DbSet`, LINQ-to-EF query (`db.Fish.Where(...)`, `.FindAsync`, `.AnyAsync`, `.Add`,
+  `.Remove`), `SaveChanges` or `Microsoft.EntityFrameworkCore` using in the API, except the registration and health
+  check in `Api/Database/DatabaseSetup.cs`. Records and `DbSet`s stay `internal` to Data; repositories take and return
+  the Contracts classes, never a record.
 - A module is a folder of its own on every side: `admin/src/Modules/<Module>/` listed in `admin/src/modules.ts`,
-  `Api/<Module>/` mapped in `Program.cs`, `Data/<Module>/` added to `ManagementDb`, and `Contracts/<Module>/` when
-  the game needs it. A module never imports from another module; what two modules share moves to the shared code
+  `Api/<Module>/` mapped in `Program.cs`, `Data/<Module>/` added to `ManagementDb` with its repository registered in
+  `ManagementDataSetup`, and `Contracts/<Module>/` when the game needs it. A module never imports from another module; what two modules share moves to the shared code
   (`admin/src/Login`, `CustomControls`, `Theme`, `http.ts`; `Api/Admin`).
 - Shared models target .NET Standard 2.1 and C# 9 at most, so Unity can compile them. No dependencies in that project.
 - C# naming as in the game repo: `_privateField`, `PascalCase`. Names over comments; `///` XML doc where a comment stays.
+- A name says what kind of thing it holds, in C# and TypeScript alike. A bare domain noun is only for that domain
+  object: `fish` is a `Fish`, `fishList` a `FishList`. A service, collection or helper around it says so:
+  `fishRepository`, `fishRoutes`, `fishApi`, `customFish` for a list. No name that reads as two things in the same
+  scope (a `fish` and a `fish` record), and no single letters except a short lambda's parameter (`f => f.IsCustom`).
+  Field names in the JSON contract (`FishList.fish`) stay as the contract spells them.
 - Nothing fails silently: no empty `catch`, every failed request is logged and surfaced.
+- A logger is named for the code that writes the line, never for a dependency it calls: `ILogger<ThatClass>`, or for
+  a static endpoints class, `loggerFactory.CreateLogger(typeof(FishAdminEndpoints))`. One endpoints class logs under
+  one name, so a single filter finds all of its lines.
 - Secrets only in environment variables, user-secrets or the host's secret store. Never in the repo.
 - Admin site: colours, fonts and themed images come only from the theme variables in `admin/src/index.css`. Components
   and other rules, including the stylesheets beside components, use the variables, never a literal; a themed image is

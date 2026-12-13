@@ -54,6 +54,14 @@ Say in the report which checks were mechanical and which were judgement.
   value changed on one side and not the other is a **must**.
 - Modules stay apart: a module's code lives in its own folder on each side (see CLAUDE.md) and never imports from
   another module. Database code is in the Data project, never in the API.
+- The API uses the database only through a repository interface (`IFishRepository`). In `src/*.Api`, any of these
+  outside `Api/Database/DatabaseSetup.cs` is a **must**: `ManagementDb` as a parameter or field, a `DbSet`, a query on
+  one (`db.Fish.Where(...)`, `FindAsync`, `AnyAsync`, `CountAsync`, `ToListAsync`, `Add`, `Remove`), `SaveChanges`,
+  `Database.`, or `using Microsoft.EntityFrameworkCore`. The `DbSet`s are internal, so no query is possible without
+  naming `ManagementDb`; the mechanical check is
+  `rg -n --glob "*.cs" --glob "!**/Database/DatabaseSetup.cs" "ManagementDb|DbContext|DbSet|SaveChanges|Microsoft\.EntityFrameworkCore|\.Database\." src/TenebrousLands.Management.Api`
+  and it must print nothing. In Data, records and `DbSet`s stay `internal`, and a repository returns Contracts
+  classes, never a record.
 - A new setting the API reads is listed in `docs/deploy-settings.md`.
 
 **Admin site (React + TypeScript)**
@@ -77,9 +85,19 @@ Say in the report which checks were mechanical and which were judgement.
 - Contracts stay .NET Standard 2.1 / C# 9 with no dependencies, so Unity can compile them.
 - A change to the JSON of `GET /fish` updates `contracts/fish-list.sample.json` on purpose, and the game's plan in
   the TenebrousLands repo needs to hear about it: say so in the report.
-- New endpoints say who may call them, validate input with `ProblemDetails`, and have a test in
-  `tests/TenebrousLands.Management.Api.Tests`.
+- New endpoints say who may call them, validate input with `ProblemDetails`, and have tests in both
+  `tests/TenebrousLands.Management.Api.Tests` (against PostgreSQL) and `tests/TenebrousLands.Management.Api.UnitTests`
+  (against the module's fake repository: who may call it, what reaches the repository, and the repository's failures).
+  A new repository method gets a matching method on the fake.
+- A fake repository stores what the real one stores: names normalized, tints upper-cased, the list's version moving
+  forward on every change. What only PostgreSQL does (the unique name index, the version-row lock) is tested in
+  `Api.Tests`, never assumed in the fake. A fake that skips the rules or the version, such as a public method that
+  puts a fish in directly, is a **should**.
 - `_privateField` and `PascalCase`; `///` XML doc where a comment stays.
+- Names say what they hold (CLAUDE.md), on both sides. A **should** for each variable, parameter, field or property
+  named with a bare domain noun (`fish`, `list`) that holds something else, such as a repository, route group, client,
+  record or collection; say what to call it instead (`fishRepository`, `fishRoutes`). Judgement check: read each new
+  or changed declaration's type against its name.
 
 **Docs** (when Markdown changed): follow "Writing documentation" in CLAUDE.md.
 
