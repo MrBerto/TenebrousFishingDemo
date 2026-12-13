@@ -31,8 +31,8 @@ The list holds the default fish first, then the custom ones. There are at most 3
 
 ## Base fish and their size limits
 
-These live in code, not in the JSON: `BaseFishCatalog` in [src/FishingDemo.Contracts](../src/FishingDemo.Contracts/),
-which the game compiles, mirrored in the admin site's `fish.ts`.
+These live in code, not in the JSON: `BaseFishCatalog` in [src/TenebrousLands.Management.Contracts/Fishing](../src/TenebrousLands.Management.Contracts/Fishing/),
+which the game compiles, mirrored in the admin site's `admin/src/Modules/Fishing/fish.ts`.
 
 | `baseId` | Name | Water | Size limits |
 | --- | --- | --- | --- |

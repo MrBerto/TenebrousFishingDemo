@@ -1,7 +1,7 @@
 /*
- * Themes. Every colour, font and themed image on the site is one of these variables; the rules below the themes use
- * only the variables, and a themed image is a variable, never a url() in a component rule. theme.ts lists the themes
- * and sets data-theme on <html>.
+ * Themes. Every colour, font and themed image on the site is one of these variables; the rules below the themes, and
+ * the stylesheets beside the components (CustomControls/, Modules/<module>/), use only the variables, and a themed
+ * image is a variable, never a url() in a component rule. Theme/theme.ts lists the themes and sets data-theme on <html>.
  *
  * Teal is the standard: it sets every variable, here on :root. Every other theme inherits Teal's light values and
  * overrides what it changes. A variable added for one theme gets a Teal value too (none, if Teal does not use it).
@@ -60,7 +60,7 @@
 /* Parchment and knotwork; the colours are taken from paper-tinted.webp and the frame. */
 :root[data-theme='medieval'] {
   --bg: #d2a76d;
-  --bg-image: url('./themes/medieval/paper-tinted.webp');
+  --bg-image: url('./Theme/medieval/paper-tinted.webp');
   --surface: rgb(248 228 190 / 0.55);
   --field: rgb(255 246 226 / 0.75);
   --preview: rgb(110 70 30 / 0.12);
@@ -79,8 +79,8 @@
   --font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   --heading-font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   --radius: 4px;
-  --frame: url('./themes/medieval/frame.png');
-  --frame-ornament: url('./themes/medieval/frame-ornament.png');
+  --frame: url('./Theme/medieval/frame.png');
+  --frame-ornament: url('./Theme/medieval/frame-ornament.png');
   /* It only shrinks: a value above 1 is drawn at 1, since the art blurs. */
   --frame-scale: 1;
 }
@@ -133,6 +133,31 @@ h2 { font-size: 1.15rem; }
 .top button.link { color: var(--header-text); }
 .top-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .who { display: flex; align-items: center; gap: 10px; }
+.top .brand {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* One tab per module, under the header's title. The current module's tab is underlined. */
+.module-tabs {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.module-tabs a {
+  padding: 6px 12px;
+  margin-bottom: -3px;
+  border-bottom: 3px solid transparent;
+  color: var(--header-muted);
+  text-decoration: none;
+}
+.module-tabs a:hover { color: var(--header-text); }
+.module-tabs a[aria-current='page'] { color: var(--header-text); border-bottom-color: var(--header-text); }
 
 .theme-picker { flex-direction: row; align-items: center; gap: 8px; }
 
@@ -150,58 +175,8 @@ h2 { font-size: 1.15rem; }
   gap: 16px;
 }
 
-/* GroupBox: a plain card unless a theme gives it a frame. */
-.group-box {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.group-box-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.group-box-header small { color: var(--muted); }
-.group-box-ornament { display: none; }
-
-/*
- * frame.png is a 9-slice of 43 px corners. The band is the outer 27 px of each 43 px side; the inner 16 px is the
- * corner knots' overhang, so the box's surface reaches 16/43 of the border under it to meet the band. Every size
- * below is a fraction of --frame-size, so the whole frame scales together.
- */
-:root[data-theme='medieval'] .group-box {
-  --frame-size: calc(43px * min(var(--frame-scale), 1));
-  position: relative;
-  isolation: isolate;
-  background: none;
-  border: var(--frame-size) solid transparent;
-  border-image: var(--frame) 43 / var(--frame-size) round;
-  border-radius: 0;
-  padding: 0 4px 4px;
-}
-:root[data-theme='medieval'] .group-box::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--frame-size) * -16 / 43);
-  z-index: -1;
-  background: var(--surface);
-}
-:root[data-theme='medieval'] .group-box-ornament {
-  display: block;
-  position: absolute;
-  left: 50%;
-  width: calc(var(--frame-size) * 16 / 43);
-  height: calc(var(--frame-size) * 27 / 43);
-  background: var(--frame-ornament) center / 100% 100%;
-  transform: translateX(-50%);
-}
-:root[data-theme='medieval'] .group-box-ornament.top { top: calc(var(--frame-size) * -1); transform: translateX(-50%) scaleY(-1); }
-:root[data-theme='medieval'] .group-box-ornament.bottom { bottom: calc(var(--frame-size) * -1); }
-:root[data-theme='medieval'] .group-box-header { justify-content: center; flex-direction: column; align-items: center; gap: 0; }
 :root[data-theme='medieval'] .grid { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }
 
-.sign-in { max-width: 380px; }
-.guest-choice { margin: 0; font-size: 0.9rem; color: var(--muted); }
 .read-only-note { margin: 0; font-size: 0.9rem; color: var(--muted); font-style: italic; }
 
 label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
@@ -219,11 +194,9 @@ input[type='color'] { padding: 0; width: 44px; height: 32px; cursor: pointer; }
 input:disabled, select:disabled { cursor: default; }
 
 fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
-fieldset:disabled .tint button { visibility: hidden; }
 
 .fields { display: flex; flex-direction: column; gap: 10px; }
 .field, .problems { display: flex; flex-direction: column; gap: 4px; }
-.tint { display: flex; align-items: center; gap: 10px; color: var(--text); }
 
 button {
   font: inherit;
@@ -239,30 +212,6 @@ button.link { background: none; color: var(--accent); padding: 0; text-decoratio
 button.danger { background: none; color: var(--error); border: 1px solid var(--error); }
 
 .actions { display: flex; justify-content: space-between; gap: 12px; }
-.category-heading { margin: 0 0 12px; }
-.size-limits { margin: 0; font-size: 0.85rem; color: var(--muted); }
-
-/* Two pictures of the base fish, at the smallest and largest size, one above the other and on one scale. */
-.preview {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 96px;
-  padding: 8px;
-  background: var(--preview);
-  border-radius: calc(var(--radius) * 0.8);
-  color: var(--text);
-}
-.preview-fish {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.preview-fish figcaption { flex: 0 0 2.5em; font-size: 0.8rem; color: var(--muted); }
-.preview-slot { flex: 1 1 auto; min-width: 0; }
-.preview-slot canvas { display: block; height: auto; }
-.preview-missing { margin: auto; font-size: 0.85rem; color: var(--muted); font-style: italic; }
 
 .error { color: var(--error); font-size: 0.85rem; }
 .banner { border: 1px solid var(--error); border-radius: calc(var(--radius) * 0.8); padding: 8px 12px; }

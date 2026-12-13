@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TenebrousLands.Management.Api/TenebrousLands.Management.Api.csproj" />
+    <Project Path="src/TenebrousLands.Management.Contracts/TenebrousLands.Management.Contracts.csproj" />
+    <Project Path="src/TenebrousLands.Management.Data/TenebrousLands.Management.Data.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TenebrousLands.Management.Api.Tests/TenebrousLands.Management.Api.Tests.csproj" />
+    <Project Path="tests/TenebrousLands.Management.Contracts.Tests/TenebrousLands.Management.Contracts.Tests.csproj" />
+  </Folder>
+</Solution>

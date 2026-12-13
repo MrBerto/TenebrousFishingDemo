@@ -3,15 +3,15 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: fishdemo
-      POSTGRES_USER: fishdemo
-      POSTGRES_PASSWORD: fishdemo
+      POSTGRES_DB: tenebrous
+      POSTGRES_USER: tenebrous
+      POSTGRES_PASSWORD: tenebrous
     ports:
       - "5432:5432"
     volumes:
-      - fishdemo-db:/var/lib/postgresql/data
+      - tenebrous-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fishdemo -d fishdemo"]
+      test: ["CMD-SHELL", "pg_isready -U tenebrous -d tenebrous"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -20,15 +20,15 @@ services:
     profiles: ["api"]
     build:
       context: .
-      dockerfile: src/FishingDemo.Api/Dockerfile
+      dockerfile: src/TenebrousLands.Management.Api/Dockerfile
     depends_on:
       db:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__FishDb: "Host=db;Port=5432;Database=fishdemo;Username=fishdemo;Password=fishdemo"
+      ConnectionStrings__ManagementDb: "Host=db;Port=5432;Database=tenebrous;Username=tenebrous;Password=tenebrous"
     ports:
       - "8080:8080"
 
 volumes:
-  fishdemo-db:
+  tenebrous-db:

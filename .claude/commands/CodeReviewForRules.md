@@ -49,33 +49,36 @@ Say in the report which checks were mechanical and which were judgement.
 - No secret, password, key or connection string in the repo beyond the labelled local development values.
 - Size is a review trigger: a function or method over 60 lines, a component over 200, a C# type over 400. Crossing
   one is a question about the missing abstraction, not a verdict.
-- One copy of each rule: the site's checks in `admin/src/fish.ts` must match `FishEditRules` in the contracts, and
-  `Role` and `Session` in `admin/src/api.ts` must match `AdminRoles` and `AdminToken`. A value changed on one side and
-  not the other is a **must**.
+- One copy of each rule: the site's checks in `admin/src/Modules/Fishing/fish.ts` must match `FishEditRules` in the
+  contracts, and `Role` and `Session` in `admin/src/Login/session.ts` must match `AdminRoles` and `AdminToken`. A
+  value changed on one side and not the other is a **must**.
+- Modules stay apart: a module's code lives in its own folder on each side (see CLAUDE.md) and never imports from
+  another module. Database code is in the Data project, never in the API.
 - A new setting the API reads is listed in `docs/deploy-settings.md`.
 
 **Admin site (React + TypeScript)**
-- Strict types; no `any`. Types for API data come from one place (`fish.ts`) and match `contracts/`.
-- Every API call goes through `api.ts`. Its errors reach the screen as a message the user can act on, and a 401
-  signs the user out.
+- Strict types; no `any`. Types for a module's API data come from one place in its folder (`Modules/Fishing/fish.ts`)
+  and match `contracts/`.
+- Every API call goes through `http.ts`, from `Login/session.ts` or a module's own endpoints file (`fishApi.ts`). Its
+  errors reach the screen as a message the user can act on, and a 401 signs the user out.
 - Components do one job. State lives in the lowest component that needs it; a prop passed through two components
   unchanged is a sign it belongs higher or in context.
 - Colours, fonts and themed images come from the theme variables in `index.css`; a themed image is a variable, never
   a `url()` in a component rule. Teal sets every variable, other themes override only what they change, and a theme
-  is listed in both `theme.ts` and `index.css`.
+  is listed in both `Theme/theme.ts` and `index.css`.
 - Every theme still reads well: Teal light, Teal dark (it follows the system's dark mode), Medieval and any added.
   Check contrast (4.5:1 for body text) for text on the new surfaces, including text on the page background itself.
 - Accessible: every input has a label holding only that input, its error messages are tied to it with
   `aria-describedby` (not placed inside the label), buttons have a `type`, an `aria-label` sits only on an element
   with a role, focus is visible, and nothing works by colour alone.
-- Works at phone width; the demo is shown live, sometimes from a phone.
+- Works at phone width; the site is shown live, sometimes from a phone.
 
 **API and contracts (C#)**
 - Contracts stay .NET Standard 2.1 / C# 9 with no dependencies, so Unity can compile them.
 - A change to the JSON of `GET /fish` updates `contracts/fish-list.sample.json` on purpose, and the game's plan in
   the TenebrousLands repo needs to hear about it: say so in the report.
 - New endpoints say who may call them, validate input with `ProblemDetails`, and have a test in
-  `tests/FishingDemo.Api.Tests`.
+  `tests/TenebrousLands.Management.Api.Tests`.
 - `_privateField` and `PascalCase`; `///` XML doc where a comment stays.
 
 **Docs** (when Markdown changed): follow "Writing documentation" in CLAUDE.md.

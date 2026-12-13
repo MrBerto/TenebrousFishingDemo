@@ -10,7 +10,7 @@ After cloning, sign in to the local admin site with:
 - Username: `admin`
 - Password: `local-dev-password`
 
-[`appsettings.Development.json`](../src/FishingDemo.Api/appsettings.Development.json) holds that password's hash. Both
+[`appsettings.Development.json`](../src/TenebrousLands.Management.Api/appsettings.Development.json) holds that password's hash. Both
 are public, on purpose: they only protect a database on your own machine. Every deployed environment sets its own hash
 and never uses this one.
 
@@ -25,7 +25,7 @@ which `dotnet run` uses by default.
 From the repository root, in a terminal (CMD or PowerShell):
 
 ```bash
-dotnet run --project src/FishingDemo.Api -- hash-password
+dotnet run --project src/TenebrousLands.Management.Api -- hash-password
 ```
 
 At the `Admin password:` prompt, type the password and press Enter. It prints one line starting with `AQAAAAIA…`:
@@ -44,16 +44,16 @@ that's the hash. Copy it.
 outside the repository. It overrides the value in `appsettings.Development.json`. Run each line on its own, from
 the repository root.
 
-Once per clone, unless `FishingDemo.Api.csproj` already has a `UserSecretsId` (it's a random id, fine to commit):
+Once per clone, unless `TenebrousLands.Management.Api.csproj` already has a `UserSecretsId` (it's a random id, fine to commit):
 
 ```bash
-dotnet user-secrets init --project src/FishingDemo.Api
+dotnet user-secrets init --project src/TenebrousLands.Management.Api
 ```
 
 Then, with the hash in place of `<hash>`, keeping the quotes:
 
 ```bash
-dotnet user-secrets set "Admin:PasswordHash" "<hash>" --project src/FishingDemo.Api
+dotnet user-secrets set "Admin:PasswordHash" "<hash>" --project src/TenebrousLands.Management.Api
 ```
 
 Leave `appsettings.Development.json` as it is. If its `PasswordHash` is empty and user-secrets has none either, the API
@@ -72,7 +72,7 @@ with the new password; the old one should be refused.
 To go back to `local-dev-password`:
 
 ```bash
-dotnet user-secrets remove "Admin:PasswordHash" --project src/FishingDemo.Api
+dotnet user-secrets remove "Admin:PasswordHash" --project src/TenebrousLands.Management.Api
 ```
 
 ## If the API won't start

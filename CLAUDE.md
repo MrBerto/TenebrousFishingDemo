@@ -1,23 +1,31 @@
-# TenebrousFishingDemo
+# Tenebrous Lands Management
 
-Public backend for the Tenebrous Lands fishing demo: an admin site changes each lake fish's size and colour tint, and
-the iPhone game picks it up when the player taps Refresh. The Unity game itself lives in the private TenebrousLands
-repo (`Showcase/FishingShowcase`); its plan is `AI Docs/FishingShowcase/Fishing-Showcase-Plan.md` there.
+Public backend and management site for Tenebrous Lands, built from modules. The first module is Fishing: the admin site
+changes each lake fish's size and colour tint, and the iPhone game picks it up when the player taps Refresh. The Unity
+game itself lives in the private TenebrousLands repo (`Showcase/FishingShowcase`); its plan is
+`AI Docs/FishingShowcase/Fishing-Showcase-Plan.md` there.
 
 - `contracts/` — the JSON of `GET /fish`. The game and the API both test against the sample. Change it deliberately.
 - Stack: .NET 10 minimal API, EF Core + Npgsql, PostgreSQL; React + TypeScript (Vite); Docker; GitHub Actions; Azure
   (Container Apps, Static Web Apps, PostgreSQL).
+- Projects: `TenebrousLands.Management.Api` (endpoints, sign-in), `.Data` (`ManagementDb`, records, queries,
+  migrations), `.Contracts` (shared with Unity). Database code goes in Data, never in the API.
+- A module is a folder of its own on every side: `admin/src/Modules/<Module>/` listed in `admin/src/modules.ts`,
+  `Api/<Module>/` mapped in `Program.cs`, `Data/<Module>/` added to `ManagementDb`, and `Contracts/<Module>/` when
+  the game needs it. A module never imports from another module; what two modules share moves to the shared code
+  (`admin/src/Login`, `CustomControls`, `Theme`, `http.ts`; `Api/Admin`).
 - Shared models target .NET Standard 2.1 and C# 9 at most, so Unity can compile them. No dependencies in that project.
 - C# naming as in the game repo: `_privateField`, `PascalCase`. Names over comments; `///` XML doc where a comment stays.
 - Nothing fails silently: no empty `catch`, every failed request is logged and surfaced.
 - Secrets only in environment variables, user-secrets or the host's secret store. Never in the repo.
 - Admin site: colours, fonts and themed images come only from the theme variables in `admin/src/index.css`. Components
-  and other rules use the variables, never a literal; a themed image is a variable, never a `url()` in a component
-  rule. Teal is the standard theme: it sets every variable, and every other theme inherits it and overrides only what
-  it changes. A variable added for one theme gets a Teal value too. A new theme is added to `themes` in
-  `admin/src/theme.ts` and to `index.css` together.
-- Values shared by the site and the API have one owner and a mirror that names it: the base fish and edit rules (`fish.ts` ↔ `BaseFishCatalog`,
-  `FishEditRules`), the sign-in answer and its roles (`api.ts` ↔ `AdminToken`, `AdminRoles`). Change both together.
+  and other rules, including the stylesheets beside components, use the variables, never a literal; a themed image is
+  a variable, never a `url()` in a component rule. Teal is the standard theme: it sets every variable, and every other
+  theme inherits it and overrides only what it changes. A variable added for one theme gets a Teal value too. A new
+  theme is added to `themes` in `admin/src/Theme/theme.ts` and to `index.css` together.
+- Values shared by the site and the API have one owner and a mirror that names it: the base fish and edit rules
+  (`Modules/Fishing/fish.ts` ↔ `BaseFishCatalog`, `FishEditRules`), the sign-in answer and its roles
+  (`Login/session.ts` ↔ `AdminToken`, `AdminRoles`). Change both together.
 - A new setting the API reads goes in [docs/deploy-settings.md](docs/deploy-settings.md) too.
 
 ## Writing documentation

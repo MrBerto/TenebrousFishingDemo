@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Also a Unity package (package.json + .asmdef beside this file), so: .NET Standard 2.1, C# 9 at most,
+       no NuGet dependencies, no nullable annotations (Unity compiles without a nullable context). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>TenebrousLands.Management.Contracts</RootNamespace>
+  </PropertyGroup>
+
+</Project>

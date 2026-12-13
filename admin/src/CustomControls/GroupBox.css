@@ -1,0 +1,48 @@
+/* GroupBox: a plain card unless a theme gives it a frame. */
+.group-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.group-box-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.group-box-header small { color: var(--muted); }
+.group-box-ornament { display: none; }
+
+/*
+ * frame.png is a 9-slice of 43 px corners. The band is the outer 27 px of each 43 px side; the inner 16 px is the
+ * corner knots' overhang, so the box's surface reaches 16/43 of the border under it to meet the band. Every size
+ * below is a fraction of --frame-size, so the whole frame scales together.
+ */
+:root[data-theme='medieval'] .group-box {
+  --frame-size: calc(43px * min(var(--frame-scale), 1));
+  position: relative;
+  isolation: isolate;
+  background: none;
+  border: var(--frame-size) solid transparent;
+  border-image: var(--frame) 43 / var(--frame-size) round;
+  border-radius: 0;
+  padding: 0 4px 4px;
+}
+:root[data-theme='medieval'] .group-box::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--frame-size) * -16 / 43);
+  z-index: -1;
+  background: var(--surface);
+}
+:root[data-theme='medieval'] .group-box-ornament {
+  display: block;
+  position: absolute;
+  left: 50%;
+  width: calc(var(--frame-size) * 16 / 43);
+  height: calc(var(--frame-size) * 27 / 43);
+  background: var(--frame-ornament) center / 100% 100%;
+  transform: translateX(-50%);
+}
+:root[data-theme='medieval'] .group-box-ornament-top { top: calc(var(--frame-size) * -1); transform: translateX(-50%) scaleY(-1); }
+:root[data-theme='medieval'] .group-box-ornament-bottom { bottom: calc(var(--frame-size) * -1); }
+:root[data-theme='medieval'] .group-box-header { justify-content: center; flex-direction: column; align-items: center; gap: 0; }

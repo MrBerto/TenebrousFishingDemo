@@ -1,0 +1,10 @@
+{
+  "name": "com.tenebrouslands.management.contracts",
+  "version": "0.4.0",
+  "displayName": "Tenebrous Lands Management Contracts",
+  "description": "What the Tenebrous Lands game and its management API share, one folder per module. Fishing: the fish list's data classes, the edit rules and the built-in default fish.",
+  "unity": "6000.3",
+  "author": {
+    "name": "Alberto Pineda"
+  }
+}

@@ -37,7 +37,7 @@ jobs:
           path: TestResults
 
       - name: Docker image builds
-        run: docker build -f src/FishingDemo.Api/Dockerfile -t fishing-demo-api:ci .
+        run: docker build --pull -f src/TenebrousLands.Management.Api/Dockerfile -t management-api:ci .
 
   admin:
     name: Admin site

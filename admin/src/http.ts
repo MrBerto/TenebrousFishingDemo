@@ -1,6 +1,7 @@
 /**
  * How the site talks to the API: the address, the sign-in token, JSON in and out, and turning every failed answer into
- * an error the user can act on. The endpoints themselves are in api.ts.
+ * an error the user can act on. Sign-in is in Login/session.ts; each module's endpoints are in its folder
+ * under Modules/.
  */
 
 const apiBase = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
@@ -72,7 +73,7 @@ export async function send(path: string, init?: RequestInit): Promise<Response> 
     return await fetch(url, init)
   } catch (failure) {
     console.error(`Could not reach ${url}.`, failure)
-    throw new Error("Can't reach the fish API. Check your connection and try again; if it keeps happening, the API is down.")
+    throw new Error("Can't reach the API. Check your connection and try again; if it keeps happening, the API is down.")
   }
 }
 
@@ -144,7 +145,7 @@ async function refusalFrom<Field extends string>(response: Response, formFields:
 
 async function throwIfFailed(response: Response) {
   if (response.status === 401) throw new SignedOut()
-  if (response.status === 403) throw new Error('This account may look but not change fish. Sign in as the admin to edit.')
+  if (response.status === 403) throw new Error('This account may look but not change anything. Sign in as the admin to edit.')
   if (response.status === 409) {
     const problem = await problemBody(response)
     throw new Error(typeof problem?.title === 'string' ? problem.title : 'The API refused the change (409).')
