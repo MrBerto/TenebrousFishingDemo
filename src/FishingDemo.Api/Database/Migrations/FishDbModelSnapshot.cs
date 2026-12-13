@@ -22,11 +22,39 @@ namespace FishingDemo.Api.Database.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("FishingDemo.Api.Database.FishListVersionRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Version")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("fish_list_version", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Version = new DateTime(2026, 11, 17, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
             modelBuilder.Entity("FishingDemo.Api.Database.FishRecord", b =>
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
+
+                    b.Property<string>("BaseId")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<bool>("IsCustom")
+                        .HasColumnType("boolean");
 
                     b.Property<float>("MaxSize")
                         .HasColumnType("real");
@@ -50,12 +78,17 @@ namespace FishingDemo.Api.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("lake_fish", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = "fish1",
+                            BaseId = "fish1",
+                            IsCustom = false,
                             MaxSize = 1f,
                             MinSize = 1f,
                             Name = "Chub",
@@ -65,6 +98,8 @@ namespace FishingDemo.Api.Database.Migrations
                         new
                         {
                             Id = "fish2",
+                            BaseId = "fish2",
+                            IsCustom = false,
                             MaxSize = 1f,
                             MinSize = 1f,
                             Name = "Rainbow Trout",
@@ -74,6 +109,8 @@ namespace FishingDemo.Api.Database.Migrations
                         new
                         {
                             Id = "fish3",
+                            BaseId = "fish3",
+                            IsCustom = false,
                             MaxSize = 1f,
                             MinSize = 1f,
                             Name = "Sea Trout",
@@ -83,6 +120,8 @@ namespace FishingDemo.Api.Database.Migrations
                         new
                         {
                             Id = "fish8",
+                            BaseId = "fish8",
+                            IsCustom = false,
                             MaxSize = 1f,
                             MinSize = 1f,
                             Name = "Northern Pike",
@@ -92,6 +131,8 @@ namespace FishingDemo.Api.Database.Migrations
                         new
                         {
                             Id = "fish9",
+                            BaseId = "fish9",
+                            IsCustom = false,
                             MaxSize = 1f,
                             MinSize = 1f,
                             Name = "Common Carp",

@@ -1,7 +1,7 @@
 # Tenebrous Fishing Demo
 
-An admin website that changes a mobile game while you watch. Recolour a fish or make it bigger on the site, tap
-**Refresh** in the iPhone game, and the changed fish is in the lake.
+An admin website that changes a mobile game while you watch. Recolour a fish, make it bigger, or add a custom fish on
+the site, tap **Refresh** in the iPhone game, and the changed fish is in the lake.
 
 The game is a lake-shore fishing scene cut from *Tenebrous Lands*, a procedurally generated medieval game in Unity. The
 game's own code and art live in a private repository (the art is licensed); this repository is everything around it:
@@ -21,14 +21,15 @@ flowchart LR
     cache["Saved fish<br/>on the phone"]
     builtin["Default fish<br/>built into the game"]
 
-    admin -- "sign in, PUT /admin/fish/{id}" --> api
+    admin -- "sign in, add, edit, delete fish" --> api
     api -- EF Core --> db
     game -- "GET /fish (ETag)" --> api
     game -. "no network" .-> cache
     cache -. "never fetched" .-> builtin
 ```
 
-1. The admin signs in and edits a fish's tint or size range. The API checks the edit against the shared rules and stores it.
+1. The admin signs in and edits a fish's tint or size range, or adds a custom fish based on a default one. The API
+   checks the change against the shared rules, stores it and moves the list's version forward.
 2. In the game, **Refresh** asks `GET /fish` with the version it already has. An unchanged list costs one empty `304`.
 3. The game saves every list it receives. With no network it uses the saved list, and on a first launch with no network
    the default fish built into the game, so the demo still works on bad conference Wi-Fi. The screen always says
@@ -41,20 +42,25 @@ flowchart LR
 | [`contracts/`](contracts/) | The JSON of `GET /fish`, with a sample both sides test against |
 | [`src/FishingDemo.Contracts`](src/FishingDemo.Contracts/) | The fish classes, the edit rules and the default fish, shared by the API **and the Unity game**. .NET Standard 2.1, C# 9, no dependencies, and also a Unity package. |
 | [`src/FishingDemo.Api`](src/FishingDemo.Api/) | The API: endpoints, EF Core + PostgreSQL, migrations, admin sign-in |
-| [`admin/`](admin/) | The admin site: React + TypeScript on Vite |
+| [`admin/`](admin/) | The admin site: React + TypeScript on Vite. Pictures of the base fish are in `admin/public/fish/`. |
 | [`tests/`](tests/) | xUnit: the rules and contract, and the API against a real PostgreSQL in Docker |
 | [`.github/workflows/`](.github/workflows/) | CI: build, test, lint, Docker image |
-| [`docs/`](docs/) | How-tos, such as [changing the admin password](docs/admin-password.md) and [the settings a deployed environment needs](docs/deploy-settings.md) |
+| [`docs/`](docs/) | How-tos, such as [changing the admin password](docs/admin-password.md), [adding the fish pictures](docs/fish-pictures.md) and [the settings a deployed environment needs](docs/deploy-settings.md) |
 
 ## The API
 
 | | Endpoint | |
 | --- | --- | --- |
-| `GET` | `/fish` | Every lake fish, for the game. Public. `ETag` / `If-None-Match` → `304`. |
+| `GET` | `/fish` | Every fish, default and custom, for the game. Public. `ETag` / `If-None-Match` → `304`. |
 | `POST` | `/admin/login` | Username and password → an 8-hour **editor** bearer token. Rate limited to 5 a minute per address. |
 | `POST` | `/admin/guest` | No password → an 8-hour **guest** bearer token, read only. Rate limited to 30 a minute per address. |
 | `GET` | `/admin/fish` | The same list, for the admin site. Editor or guest. |
-| `PUT` | `/admin/fish/{id}` | Editor only; a guest gets `403`. `{ tint, minSize, maxSize }`. `400` with the field that broke a rule, `404` for an unknown fish. |
+| `POST` | `/admin/fish` | Adds a custom fish. Editor only. `{ baseId, name, tint, minSize, maxSize }` → `201` with the fish. `400` with the field that broke a rule (a name already in use is a `name` problem), `409` when there are already 30 custom fish. |
+| `PUT` | `/admin/fish/{id}` | Edits a fish. Editor only. `{ name, tint, minSize, maxSize }`; a default fish sends its own name unchanged. `400` with the field that broke a rule, `404` for an unknown fish. |
+| `DELETE` | `/admin/fish/{id}` | Deletes a custom fish. Editor only. `204`; `409` for a default fish, `404` for an unknown one. |
+
+A guest gets `403` from every endpoint that changes a fish. Adding, editing or deleting a fish moves the list's
+`version`, and so the ETag, forward.
 | `GET` | `/health` | Up, and the database reachable. |
 | `GET` | `/openapi/v1.json` | OpenAPI document. |
 
@@ -96,14 +102,25 @@ Tests: `dotnet test` (the API tests need Docker running), and `npm run lint && n
   game always shows which one it's using.
 - **Refresh, not push.** A button the presenter taps is predictable in a 30-second demo. Polling or SignalR would be the
   next step for a real product.
-- **The site edits look, not existence.** Only tint and size range can change. Which species exist, their models and
-  their behaviour stay in the game's code, and so does seeded world generation: server data is cosmetic.
-- **A separate table type.** `FishRecord` is stored, `LakeFish` is sent; the schema can change without changing the
+- **The site edits look, not species.** A fish's tint and size range can change, and a custom fish is a new name,
+  tint and size range on a default fish's model. Which species exist, their models, their size limits and their
+  behaviour stay in code (`BaseFishCatalog` in the contracts, which the game compiles), and so does seeded world
+  generation: server data is cosmetic.
+- **Water categories are data, not screens.** Each base fish has a water type: freshwater, saltwater or anadromous.
+  From that, each fish in `GET /fish` lists its categories, `lakesAndRivers` and/or `sea`. The lake scene and the site
+  show `lakesAndRivers` only, so a sea scene needs no new contract.
+- **A version that never moves back.** A deleted fish leaves no `updatedAt` behind, so the version is one row of its
+  own, moved forward in the same transaction as every add, edit and delete. The row stays locked until the change
+  commits, so two changes at once still get two versions.
+- **Previews tint like the game.** The site multiplies the tint into each pixel of the base fish's picture and leaves
+  its transparency alone, as the game's shader does. Every picture is drawn on one scale, so a large carp looks
+  larger than a large chub. See [docs/fish-pictures.md](docs/fish-pictures.md).
+- **A separate table type.** `FishRecord` is stored, `Fish` is sent; the schema can change without changing the
   contract.
 - **Migrations on start-up** are fine for one replica. With several, they would move into the deploy pipeline.
 - **Permissions live in the token, not the page.** The role (`editor` or `guest`) is a claim in the signed token and
-  each admin endpoint has a policy for it. The site hides the Save button for a guest only as a courtesy; a guest who
-  calls `PUT` anyway gets `403`. A guest can see only what the public `GET /fish` already shows, so anything that
+  each admin endpoint has a policy for it. The site hides the Save, Add and Delete buttons from a guest only as a
+  courtesy; a guest who calls `POST`, `PUT` or `DELETE` anyway gets `403`. A guest can see only what the public `GET /fish` already shows, so anything that
   must stay private never goes behind the guest role.
 - **Themes are CSS variables.** Every colour, font and themed image is a variable in
   [`admin/src/index.css`](admin/src/index.css). Teal sets them all and follows the system's dark mode; Medieval

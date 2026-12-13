@@ -3,12 +3,15 @@ using System.Collections.Generic;
 
 namespace FishingDemo.Contracts
 {
-    /// <summary>The body of <c>GET /fish</c>: every lake fish, and the newest edit time among them.</summary>
+    /// <summary>The body of <c>GET /fish</c>: every fish, default and custom, and the list's version.</summary>
     public sealed class FishList
     {
-        /// <summary>The newest <see cref="LakeFish.UpdatedAt"/> in <see cref="Fish"/>; also the response's ETag.</summary>
+        /// <summary>
+        /// When the list last changed: a fish added, edited or deleted. Never moves back, and is also the response's
+        /// ETag. At least the newest <c>UpdatedAt</c> in the list.
+        /// </summary>
         public DateTime Version { get; set; }
 
-        public List<LakeFish> Fish { get; set; } = new List<LakeFish>();
+        public List<Fish> Fish { get; set; } = new List<Fish>();
     }
 }

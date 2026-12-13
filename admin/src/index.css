@@ -236,17 +236,33 @@ button {
 }
 button:disabled { opacity: 0.45; cursor: default; }
 button.link { background: none; color: var(--accent); padding: 0; text-decoration: underline; }
+button.danger { background: none; color: var(--error); border: 1px solid var(--error); }
 
+.actions { display: flex; justify-content: space-between; gap: 12px; }
+.category-heading { margin: 0 0 12px; }
+.size-limits { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+/* Two pictures of the base fish, at the smallest and largest size, one above the other and on one scale. */
 .preview {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 72px;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 96px;
+  padding: 8px;
   background: var(--preview);
   border-radius: calc(var(--radius) * 0.8);
   color: var(--text);
 }
+.preview-fish {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.preview-fish figcaption { flex: 0 0 2.5em; font-size: 0.8rem; color: var(--muted); }
+.preview-slot { flex: 1 1 auto; min-width: 0; }
+.preview-slot canvas { display: block; height: auto; }
+.preview-missing { margin: auto; font-size: 0.85rem; color: var(--muted); font-style: italic; }
 
 .error { color: var(--error); font-size: 0.85rem; }
 .banner { border: 1px solid var(--error); border-radius: calc(var(--radius) * 0.8); padding: 8px 12px; }

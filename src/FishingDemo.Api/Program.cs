@@ -1,6 +1,6 @@
 using FishingDemo.Api.Admin;
 using FishingDemo.Api.Database;
-using FishingDemo.Api.Fish;
+using FishingDemo.Api.Game;
 
 if (PasswordHashCommand.TryRun(args))
     return;

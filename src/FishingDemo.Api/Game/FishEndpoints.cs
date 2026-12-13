@@ -3,7 +3,7 @@ using FishingDemo.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Net.Http.Headers;
 
-namespace FishingDemo.Api.Fish;
+namespace FishingDemo.Api.Game;
 
 public static class FishEndpoints
 {
@@ -11,7 +11,7 @@ public static class FishEndpoints
     {
         app.MapGet("/fish", GetFishForTheGame)
             .WithName("GetFish")
-            .WithSummary("Every lake fish, for the game. Answers 304 when If-None-Match matches the current version.");
+            .WithSummary("Every fish, default and custom, for the game. Answers 304 when If-None-Match matches the current version.");
     }
 
     private static async Task<IResult> GetFishForTheGame(HttpContext http, FishDb db, CancellationToken cancel)
@@ -28,12 +28,23 @@ public static class FishEndpoints
         return Results.Ok(list);
     }
 
+    /// <summary>
+    /// The version is read before the fish. A change that lands in between then pairs newer fish with the older
+    /// version, which only costs the game one more download; the other order could pair older fish with the newer
+    /// version, and the game would keep the old fish behind a 304.
+    /// </summary>
     public static async Task<FishList> LoadFishList(FishDb db, CancellationToken cancel)
     {
-        var records = await db.Fish.AsNoTracking().OrderBy(f => f.Id).ToListAsync(cancel);
-        var fish = records.Select(r => r.ToLakeFish()).ToList();
-        var version = fish.Count == 0 ? DateTime.MinValue : fish.Max(f => f.UpdatedAt);
-        return new FishList { Version = version, Fish = fish };
+        var version = await db.ListVersion.AsNoTracking()
+            .Where(v => v.Id == FishListVersionRecord.OnlyId)
+            .Select(v => v.Version)
+            .SingleAsync(cancel);
+        var records = await db.Fish.AsNoTracking().OrderBy(f => f.IsCustom).ThenBy(f => f.Id).ToListAsync(cancel);
+        return new FishList
+        {
+            Version = DateTime.SpecifyKind(version, DateTimeKind.Utc),
+            Fish = records.Select(r => r.ToFish()).ToList(),
+        };
     }
 }
 

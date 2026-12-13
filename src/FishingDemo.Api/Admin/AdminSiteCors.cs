@@ -12,7 +12,7 @@ public static class AdminSiteCors
         builder.Services.AddCors(cors => cors.AddPolicy(PolicyName, policy => policy
             .WithOrigins(origins)
             .WithHeaders("Authorization", "Content-Type", "If-None-Match")
-            .WithMethods("GET", "POST", "PUT")
+            .WithMethods("GET", "POST", "PUT", "DELETE")
             .WithExposedHeaders("ETag")));
     }
 }

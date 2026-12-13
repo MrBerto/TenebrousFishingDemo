@@ -1,9 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
-import { loadFish, savedSession, type Session, SignedOut, signOut } from './api.ts'
+import { loadFish, savedSession, type Session, signOut } from './api.ts'
+import { SignedOut } from './http.ts'
 import { FishEditor } from './FishEditor.tsx'
-import type { FishList, LakeFish } from './fish.ts'
+import { baseFishCatalog, categoriesFor, FishCategory, type FishList, type Fish } from './fish.ts'
+import { NewFishForm } from './NewFishForm.tsx'
 import { SignInForm } from './SignInForm.tsx'
 import { ThemePicker } from './ThemePicker.tsx'
+
+/** The category the site shows, as the lake scene does. Sea fish are in the data, for a sea scene later. */
+const shownCategory = FishCategory.lakesAndRivers
+const shownBases = baseFishCatalog.filter(b => categoriesFor(b.water).includes(shownCategory))
+
+/** Each base fish's default fish, then its custom fish by name. A fish on a base the site does not know comes last. */
+function inShownOrder(fish: Fish[]): Fish[] {
+  const baseOrder = (f: Fish) => {
+    const index = baseFishCatalog.findIndex(b => b.id === f.baseId)
+    return index === -1 ? baseFishCatalog.length : index
+  }
+  return fish
+    .filter(f => f.categories.includes(shownCategory))
+    .toSorted((a, b) =>
+      baseOrder(a) - baseOrder(b) || Number(a.isCustom) - Number(b.isCustom) || a.name.localeCompare(b.name))
+}
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(savedSession)
@@ -37,12 +55,23 @@ export default function App() {
     }
   }, [token, showFailure])
 
-  function replace(saved: LakeFish) {
+  function replace(saved: Fish) {
     setError(null)
     setList(previous => previous && {
       version: saved.updatedAt,
       fish: previous.fish.map(f => (f.id === saved.id ? saved : f)),
     })
+  }
+
+  function add(added: Fish) {
+    setError(null)
+    setList(previous => previous && { version: added.updatedAt, fish: [...previous.fish, added] })
+  }
+
+  /** The API does not answer a delete with the new version; the site never shows it, so the old one stays. */
+  function remove(id: string) {
+    setError(null)
+    setList(previous => previous && { ...previous, fish: previous.fish.filter(f => f.id !== id) })
   }
 
   const readOnly = session?.role !== 'editor'
@@ -53,7 +82,7 @@ export default function App() {
         <div className="top-inner">
           <div>
             <h1>Lake fish</h1>
-            <p>Change a fish's tint or size, then tap Refresh in the game.</p>
+            <p>Change a fish or add a custom one, then tap Refresh in the game.</p>
           </div>
           <div className="top-actions">
             <ThemePicker />
@@ -73,18 +102,31 @@ export default function App() {
         {!session && <SignInForm onSignedIn={s => { setError(null); setSession(s) }} />}
         {session && !list && !error && <p>Loading fish…</p>}
         {session && list && (
-          <div className="grid">
-            {list.fish.map(fish => (
-              <FishEditor
-                key={`${fish.id}-${fish.updatedAt}`}
-                token={session.token}
-                fish={fish}
-                readOnly={readOnly}
-                onSaved={replace}
-                onFailed={showFailure}
-              />
-            ))}
-          </div>
+          <>
+            <h2 className="category-heading">Lakes and rivers</h2>
+            <div className="grid">
+              {inShownOrder(list.fish).map(fish => (
+                <FishEditor
+                  key={`${fish.id}-${fish.updatedAt}`}
+                  token={session.token}
+                  fish={fish}
+                  readOnly={readOnly}
+                  onSaved={replace}
+                  onDeleted={remove}
+                  onFailed={showFailure}
+                />
+              ))}
+              {!readOnly && (
+                <NewFishForm
+                  token={session.token}
+                  bases={shownBases}
+                  customCount={list.fish.filter(f => f.isCustom).length}
+                  onAdded={add}
+                  onFailed={showFailure}
+                />
+              )}
+            </div>
+          </>
         )}
       </main>
     </>

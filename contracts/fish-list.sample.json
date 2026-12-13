@@ -1,10 +1,11 @@
 {
-  "version": "2026-12-01T10:42:00Z",
+  "version": "2026-12-12T18:05:00Z",
   "fish": [
-    { "id": "fish1", "name": "Chub",          "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" },
-    { "id": "fish2", "name": "Rainbow Trout", "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" },
-    { "id": "fish3", "name": "Sea Trout",     "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" },
-    { "id": "fish8", "name": "Northern Pike", "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" },
-    { "id": "fish9", "name": "Common Carp",   "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-12-01T10:42:00Z" }
+    { "id": "fish1", "name": "Chub",          "baseId": "fish1", "isCustom": false, "categories": ["lakesAndRivers"],        "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-11-17T00:00:00Z" },
+    { "id": "fish2", "name": "Rainbow Trout", "baseId": "fish2", "isCustom": false, "categories": ["lakesAndRivers"],        "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-11-17T00:00:00Z" },
+    { "id": "fish3", "name": "Sea Trout",     "baseId": "fish3", "isCustom": false, "categories": ["lakesAndRivers", "sea"], "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-11-17T00:00:00Z" },
+    { "id": "fish8", "name": "Northern Pike", "baseId": "fish8", "isCustom": false, "categories": ["lakesAndRivers"],        "tint": "#C8E0B0", "minSize": 0.8, "maxSize": 1.4, "updatedAt": "2026-12-12T17:30:00Z" },
+    { "id": "fish9", "name": "Common Carp",   "baseId": "fish9", "isCustom": false, "categories": ["lakesAndRivers"],        "tint": "#FFFFFF", "minSize": 1.0, "maxSize": 1.0, "updatedAt": "2026-11-17T00:00:00Z" },
+    { "id": "custom-3f9a1c2e", "name": "Golden Carp", "baseId": "fish9", "isCustom": true, "categories": ["lakesAndRivers"], "tint": "#FFC040", "minSize": 2.0, "maxSize": 3.0, "updatedAt": "2026-12-12T18:05:00Z" }
   ]
 }

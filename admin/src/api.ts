@@ -1,26 +1,7 @@
-import type { FieldProblems, FishEdit, FishList, LakeFish } from './fish.ts'
+import { fishFormFields, type FishEdit, type FishList, type Fish, type NewCustomFish } from './fish.ts'
+import { get, post, put, remove, send } from './http.ts'
 
-const apiBase = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
-
-/** Every request's address. Throws, so the message reaches the screen, when the build was made without the API's address. */
-function apiUrl(path: string): string {
-  if (!apiBase) throw new Error('VITE_API_URL is not set. Copy .env.example to .env.local, or set it in the build.')
-  return `${apiBase}${path}`
-}
-
-/**
- * Every request goes through here. A request that never reaches the API (offline, API down, blocked by CORS) rejects
- * with the browser's own wording, such as "Failed to fetch"; this turns it into one the user can act on.
- */
-async function send(path: string, init?: RequestInit): Promise<Response> {
-  const url = apiUrl(path)
-  try {
-    return await fetch(url, init)
-  } catch (failure) {
-    console.error(`Could not reach ${url}.`, failure)
-    throw new Error("Can't reach the fish API. Check your connection and try again; if it keeps happening, the API is down.")
-  }
-}
+/** The API's endpoints. How a request is sent and how its failures are turned into errors is in http.ts. */
 
 const sessionKey = 'fish-admin-session'
 
@@ -34,21 +15,6 @@ export type Role = 'editor' | 'guest'
 export interface Session {
   token: string
   role: Role
-}
-
-/** The API refused the edit; `problems` says which field broke which rule. */
-export class EditRefused extends Error {
-  readonly problems: FieldProblems
-  constructor(problems: FieldProblems) {
-    super('The API refused the edit.')
-    this.problems = problems
-  }
-}
-
-export class SignedOut extends Error {
-  constructor() {
-    super('Your session has ended. Please sign in again.')
-  }
 }
 
 export function savedSession(): Session | null {
@@ -106,56 +72,23 @@ async function keepSession(response: Response): Promise<Session> {
   return session
 }
 
-export async function loadFish(token: string): Promise<FishList> {
-  const response = await send('/admin/fish', { headers: { Authorization: `Bearer ${token}` } })
-  await throwIfFailed(response)
-  return (await response.json()) as FishList
+export function loadFish(token: string): Promise<FishList> {
+  return get<FishList>('/admin/fish', token)
 }
 
-export async function editFish(token: string, id: string, edit: FishEdit): Promise<LakeFish> {
-  const response = await send(`/admin/fish/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(edit),
-  })
-  if (response.status === 400) throw await refusalFrom(response)
-  await throwIfFailed(response)
-  return (await response.json()) as LakeFish
+export function addCustomFish(token: string, fish: NewCustomFish): Promise<Fish> {
+  return post<Fish>('/admin/fish', token, fish, fishFormFields)
 }
 
-const editFields: readonly (keyof FishEdit)[] = ['tint', 'minSize', 'maxSize']
-
-/**
- * The error for a 400. An `EditRefused` only when the API named a field of the form, so the editor shows it beside that
- * field; any other 400 becomes a plain error for the page's banner, never an empty refusal that shows nothing.
- */
-async function refusalFrom(response: Response): Promise<Error> {
-  const unexplained = new Error('The API refused the edit (400) without saying why.')
-  let body: unknown
-  try {
-    body = await response.json()
-  } catch (error) {
-    console.error('The API refused the edit with a body that is not JSON.', error)
-    return unexplained
-  }
-
-  const problem = (body ?? {}) as { errors?: Record<string, unknown>; title?: unknown }
-  const errors = problem.errors ?? {}
-  const problems: FieldProblems = {}
-  for (const field of editFields) {
-    const messages = errors[field]
-    if (Array.isArray(messages) && messages.length > 0) problems[field] = messages.map(String)
-  }
-  if (Object.keys(problems).length > 0) return new EditRefused(problems)
-
-  console.error('The API refused the edit without naming a field of the form.', body)
-  const otherMessages = Object.values(errors).filter(Array.isArray).flat().map(String)
-  if (otherMessages.length > 0) return new Error(`The API refused the edit: ${otherMessages.join(' ')}`)
-  return typeof problem.title === 'string' ? new Error(`The API refused the edit: ${problem.title}`) : unexplained
+export function editFish(token: string, id: string, edit: FishEdit): Promise<Fish> {
+  return put<Fish>(fishPath(id), token, edit, fishFormFields)
 }
 
-async function throwIfFailed(response: Response) {
-  if (response.status === 401) throw new SignedOut()
-  if (response.status === 403) throw new Error('This account may look but not change fish. Sign in as the admin to edit.')
-  if (!response.ok) throw new Error(`The API answered ${response.status} ${response.statusText}.`)
+/** Only a custom fish can be deleted; the API answers 409 for a default one. */
+export function deleteCustomFish(token: string, id: string): Promise<void> {
+  return remove(fishPath(id), token)
+}
+
+function fishPath(id: string): string {
+  return `/admin/fish/${encodeURIComponent(id)}`
 }

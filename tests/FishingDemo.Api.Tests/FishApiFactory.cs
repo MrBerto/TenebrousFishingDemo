@@ -15,6 +15,7 @@ public sealed class FishApiFactory : WebApplicationFactory<Program>, IAsyncLifet
 {
     public const string AdminUsername = "test-admin";
     public const string AdminPassword = "test-password";
+    public const string AdminSiteOrigin = "http://admin-site.test";
 
     private Task<string>? _editorToken;
 
@@ -36,6 +37,7 @@ public sealed class FishApiFactory : WebApplicationFactory<Program>, IAsyncLifet
         builder.UseSetting("Admin:Username", AdminUsername);
         builder.UseSetting("Admin:PasswordHash", AdminSignIn.HashPassword(AdminPassword));
         builder.UseSetting("Jwt:SigningKey", Convert.ToBase64String(new byte[32]));
+        builder.UseSetting("AdminSite:Origins:0", AdminSiteOrigin);
     }
 
     /// <summary>

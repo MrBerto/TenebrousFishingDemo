@@ -16,7 +16,7 @@ repo (`Showcase/FishingShowcase`); its plan is `AI Docs/FishingShowcase/Fishing-
   rule. Teal is the standard theme: it sets every variable, and every other theme inherits it and overrides only what
   it changes. A variable added for one theme gets a Teal value too. A new theme is added to `themes` in
   `admin/src/theme.ts` and to `index.css` together.
-- Values shared by the site and the API have one owner and a mirror that names it: the edit rules (`fish.ts` ↔
+- Values shared by the site and the API have one owner and a mirror that names it: the base fish and edit rules (`fish.ts` ↔ `BaseFishCatalog`,
   `FishEditRules`), the sign-in answer and its roles (`api.ts` ↔ `AdminToken`, `AdminRoles`). Change both together.
 - A new setting the API reads goes in [docs/deploy-settings.md](docs/deploy-settings.md) too.
 
