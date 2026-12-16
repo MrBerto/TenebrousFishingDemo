@@ -12,6 +12,7 @@ namespace TenebrousLands.Management.Contracts.Fishing
         /// </summary>
         public DateTime Version { get; set; }
 
+        /// <summary>Every fish, the default fish first, then the custom ones.</summary>
         public List<Fish> Fish { get; set; } = new List<Fish>();
     }
 }

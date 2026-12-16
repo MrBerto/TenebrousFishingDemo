@@ -4,5 +4,9 @@
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Checks every <see cref> and lets the build report unused usings (IDE0005). Only Contracts, which Unity reads
+         without this repo's docs, must document every public member (CS1591); see docs/standards.md. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn Condition="'$(MSBuildProjectName)' != 'TenebrousLands.Management.Contracts'">$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 </Project>

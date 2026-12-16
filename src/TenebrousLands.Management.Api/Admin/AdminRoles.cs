@@ -1,9 +1,7 @@
 namespace TenebrousLands.Management.Api.Admin;
 
-/// <summary>
-/// Who a bearer token belongs to. The role is a claim inside the signed token, so the site cannot change it, and every
-/// admin endpoint checks it: hiding a button on the site is only a courtesy.
-/// </summary>
+/// <summary>Who a bearer token belongs to: a claim in the signed token, checked by every admin endpoint.</summary>
+/// <remarks>See docs/design-decisions.md, "Roles live in the signed token".</remarks>
 public static class AdminRoles
 {
     /// <summary>The JWT claim that carries the role.</summary>

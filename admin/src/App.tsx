@@ -16,18 +16,22 @@ function useActiveModule(): AdminModule {
   return active
 }
 
+/** The banner's failure message, which belongs to the module it happened in. */
+function useFailureClearedOnModuleChange(moduleId: string) {
+  const [failure, setFailure] = useState<string | null>(null)
+  const [failedIn, setFailedIn] = useState(moduleId)
+  if (failedIn !== moduleId) {
+    setFailedIn(moduleId)
+    setFailure(null)
+  }
+  return [failure, setFailure] as const
+}
+
 /** The frame every module shares: the header with its tabs, the sign-in, and the banner for failures. */
 export default function App() {
   const [session, setSession] = useState<Session | null>(savedSession)
-  const [error, setError] = useState<string | null>(null)
   const active = useActiveModule()
-
-  /** A failure belongs to the module it happened in; another tab starts with a clear banner. */
-  const [failedIn, setFailedIn] = useState(active.id)
-  if (failedIn !== active.id) {
-    setFailedIn(active.id)
-    setError(null)
-  }
+  const [error, setError] = useFailureClearedOnModuleChange(active.id)
 
   const leave = useCallback(() => {
     signOut()
@@ -40,10 +44,10 @@ export default function App() {
       if (failure instanceof SignedOut) leave()
       setError(failure instanceof Error ? failure.message : String(failure))
     },
-    [leave],
+    [leave, setError],
   )
 
-  const clearFailure = useCallback(() => setError(null), [])
+  const clearFailure = useCallback(() => setError(null), [setError])
 
   return (
     <>

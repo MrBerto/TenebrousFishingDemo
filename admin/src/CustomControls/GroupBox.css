@@ -12,25 +12,25 @@
 .group-box-header small { color: var(--muted); }
 .group-box-ornament { display: none; }
 
-/*
- * frame.png is a 9-slice of 43 px corners. The band is the outer 27 px of each 43 px side; the inner 16 px is the
- * corner knots' overhang, so the box's surface reaches 16/43 of the border under it to meet the band. Every size
- * below is a fraction of --frame-size, so the whole frame scales together.
- */
+/* frame.png's measurements, in the art's pixels: see docs/design-decisions.md, "The medieval frame". */
 :root[data-theme='medieval'] .group-box {
-  --frame-size: calc(43px * min(var(--frame-scale), 1));
+  --frame-corner: 43;
+  --frame-band: 27;
+  --frame-overhang: 16;
+  --frame-ornament-width: 16;
+  --frame-size: calc(var(--frame-corner) * 1px * min(var(--frame-scale), 1));
   position: relative;
   isolation: isolate;
   background: none;
   border: var(--frame-size) solid transparent;
-  border-image: var(--frame) 43 / var(--frame-size) round;
+  border-image: var(--frame) var(--frame-corner) / var(--frame-size) round;
   border-radius: 0;
   padding: 0 4px 4px;
 }
 :root[data-theme='medieval'] .group-box::before {
   content: '';
   position: absolute;
-  inset: calc(var(--frame-size) * -16 / 43);
+  inset: calc(var(--frame-size) * var(--frame-overhang) / var(--frame-corner) * -1);
   z-index: -1;
   background: var(--surface);
 }
@@ -38,8 +38,8 @@
   display: block;
   position: absolute;
   left: 50%;
-  width: calc(var(--frame-size) * 16 / 43);
-  height: calc(var(--frame-size) * 27 / 43);
+  width: calc(var(--frame-size) * var(--frame-ornament-width) / var(--frame-corner));
+  height: calc(var(--frame-size) * var(--frame-band) / var(--frame-corner));
   background: var(--frame-ornament) center / 100% 100%;
   transform: translateX(-50%);
 }

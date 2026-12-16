@@ -13,9 +13,6 @@ public class FishApiTests(FishApiFactory api) : IClassFixture<FishApiFactory>
 
     private async Task<FishList> GameList() => (await api.CreateClient().GetFromJsonAsync<FishList>("/fish"))!;
 
-    private static FishEdit EditOf(Fish fish) =>
-        new() { Name = fish.Name, Tint = fish.Tint, MinSize = fish.MinSize, MaxSize = fish.MaxSize };
-
     [Fact]
     public async Task The_game_gets_the_default_fish_first_with_their_base_and_categories()
     {

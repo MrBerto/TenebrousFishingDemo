@@ -7,11 +7,7 @@ namespace TenebrousLands.Management.Data.Fishing;
 /// <summary><see cref="IFishRepository"/> on <see cref="ManagementDb"/>. One per request, like the context it uses.</summary>
 internal sealed class FishRepository(ManagementDb db, TimeProvider clock) : IFishRepository
 {
-    /// <summary>
-    /// The version is read before the fish. A change that lands in between then pairs newer fish with the older
-    /// version, which only costs the game one more download; the other order could pair older fish with the newer
-    /// version, and the game would keep the old fish behind a 304.
-    /// </summary>
+    /// <remarks>Reads the version before the fish; see docs/design-decisions.md, "The version is read before the fish".</remarks>
     public async Task<FishList> LoadListAsync(CancellationToken cancel)
     {
         var version = await db.FishListVersion.AsNoTracking()
@@ -83,10 +79,10 @@ internal sealed class FishRepository(ManagementDb db, TimeProvider clock) : IFis
     }
 
     /// <summary>
-    /// Runs one change to the list and moves the list's version forward, in one transaction. The version row stays
-    /// locked until the change commits, so two changes at once get two different versions, each later than the last.
+    /// Runs one change to the list and moves the list's version forward, in one transaction.
     /// <paramref name="change"/> receives the new version, to stamp on the fish it touches, and returns that fish.
     /// </summary>
+    /// <remarks>The version row stays locked until the change commits; see docs/design-decisions.md, "The list's version is a row of its own".</remarks>
     private async Task<FishRecord> ChangeListAsync(Func<DateTime, FishRecord> change, CancellationToken cancel)
     {
         var nowUtc = clock.GetUtcNow().UtcDateTime;

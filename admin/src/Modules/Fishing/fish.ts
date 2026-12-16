@@ -62,7 +62,7 @@ export interface BaseFish {
   largestSize: number
 }
 
-/** Mirrors BaseFishCatalog.cs: the fish worth 1 food stay at 0.5–1.5, the carp grows to 3.0. */
+/** Mirrors BaseFishCatalog.cs. */
 export const baseFishCatalog: readonly BaseFish[] = [
   { id: 'fish1', name: 'Chub', water: 'freshwater', smallestSize: 0.5, largestSize: 1.5 },
   { id: 'fish2', name: 'Rainbow Trout', water: 'freshwater', smallestSize: 0.5, largestSize: 1.5 },

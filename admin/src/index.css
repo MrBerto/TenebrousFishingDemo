@@ -1,10 +1,6 @@
 /*
- * Themes. Every colour, font and themed image on the site is one of these variables; the rules below the themes, and
- * the stylesheets beside the components (CustomControls/, Modules/<module>/), use only the variables, and a themed
- * image is a variable, never a url() in a component rule. Theme/theme.ts lists the themes and sets data-theme on <html>.
- *
- * Teal is the standard: it sets every variable, here on :root. Every other theme inherits Teal's light values and
- * overrides what it changes. A variable added for one theme gets a Teal value too (none, if Teal does not use it).
+ * Themes: Teal sets every variable on :root, and each other theme overrides what it changes. The rules are in
+ * docs/standards.md, "Admin site"; the reasons in docs/design-decisions.md, "Themes are variables".
  */
 :root {
   --bg: #f4f1ea;

@@ -10,12 +10,18 @@ namespace TenebrousLands.Management.Contracts.Fishing
     /// </summary>
     public static class FishEditRules
     {
+        /// <summary>A JSON field name, as the keys of <see cref="Problems(FishEdit, Fish)"/> spell it.</summary>
         public const string BaseIdField = "baseId";
+        /// <inheritdoc cref="BaseIdField"/>
         public const string NameField = "name";
+        /// <inheritdoc cref="BaseIdField"/>
         public const string TintField = "tint";
+        /// <inheritdoc cref="BaseIdField"/>
         public const string MinSizeField = "minSize";
+        /// <inheritdoc cref="BaseIdField"/>
         public const string MaxSizeField = "maxSize";
 
+        /// <summary>The most characters a name may have, after <see cref="NormalizedName"/>.</summary>
         public const int LongestName = 40;
 
         /// <summary>How many custom fish the list may hold, so the admin site and the game's list stay manageable.</summary>

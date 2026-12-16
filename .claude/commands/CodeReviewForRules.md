@@ -7,9 +7,11 @@ Review code against this repo's own written rules, and clean it up so it keeps s
 looks for rule breaks, missing abstractions, improvements the rules do not spell out yet (step 4), and rules that
 no longer match the code. For a hunt for correctness bugs, use `/code-review` as well.
 
-**The rules live in [CLAUDE.md](../../CLAUDE.md).** Read it first, every run. The checklist in step 3 adds what the
-stack needs on top. If the two ever disagree, CLAUDE.md wins: it is the living document, and a convention agreed in
-a review belongs there, not in this command.
+**The rules live in [CLAUDE.md](../../CLAUDE.md) and, in full with their reasons, in
+[docs/standards.md](../../docs/standards.md).** Read both first, every run. The checklist in step 3 adds what the
+stack needs on top. If this command disagrees with them, they win: they are the living documents, and a convention
+agreed in a review belongs there, not in this command. Why the code is shaped as it is lives in
+[docs/design-decisions.md](../../docs/design-decisions.md); a change that contradicts an entry there is a finding.
 
 ## 1. Resolve the scope
 
@@ -34,21 +36,26 @@ Ground the review in numbers rather than impressions, scoped to the changed file
 - `cd admin; npm run lint` and `npm run build` when anything under `admin/` changed.
 - `dotnet build` when any C# changed, and `dotnet test` when the API, the contracts or the tests changed. The API
   tests need Docker Desktop running; if it is not, say the tests did not run rather than reporting them as passing.
+  The build already enforces `.editorconfig` (naming, namespaces, unused members and usings) and the Contracts' XML
+  docs; a change to `.editorconfig` or `Directory.Build.props` that turns a rule off is a finding.
 - Grep the changed files for the mechanical rules: `any` and `as unknown as` in TypeScript, `catch` blocks that do
   nothing or only `console.log`, `localStorage` holding a token, hard-coded URLs or keys, colours written as literals
-  outside the theme files, `//` comment runs inside C# method bodies, empty C# `catch`, `?.` on a dependency that
-  must be present.
+  outside the theme files, `//` or `/* */` comments inside a method, function or component body, empty C# `catch`,
+  `?.` on a dependency that must be present.
 
 Say in the report which checks were mechanical and which were judgement.
 
 ## 3. Checklist
 
 **Both sides**
-- Names carry the intent; a comment that explains *what* means the name is wrong.
+- Names carry the intent; a comment that explains *what* means the name is wrong. A comment that explains *why*
+  inside a body is a **should**: its content moves to a named test and `docs/design-decisions.md` (see "Comments" in
+  `docs/standards.md`). A doc comment that repeats a value the code holds (a limit, a size, a count) is a **should**:
+  point at the constant with `<see cref>` or name it instead.
 - Nothing fails silently: every failed request is logged on the API and shown to the user on the site.
 - No secret, password, key or connection string in the repo beyond the labelled local development values.
-- Size is a review trigger: a function or method over 60 lines, a component over 200, a C# type over 400. Crossing
-  one is a question about the missing abstraction, not a verdict.
+- Size is a review trigger, with the limits in "Size" in `docs/standards.md`. Crossing one is a question about the
+  missing abstraction, not a verdict.
 - One copy of each rule: the site's checks in `admin/src/Modules/Fishing/fish.ts` must match `FishEditRules` in the
   contracts, and `Role` and `Session` in `admin/src/Login/session.ts` must match `AdminRoles` and `AdminToken`. A
   value changed on one side and not the other is a **must**.

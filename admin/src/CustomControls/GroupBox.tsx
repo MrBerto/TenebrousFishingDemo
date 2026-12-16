@@ -4,7 +4,6 @@ import './GroupBox.css'
 type Props = Omit<ComponentPropsWithoutRef<'form'>, 'title'> & {
   /** A form for a box of fields that are saved together; a section otherwise. */
   as?: 'section' | 'form'
-  /** The box's heading. */
   title: ReactNode
   /** Small text on the heading's right, such as when the fish was last edited. */
   note?: ReactNode

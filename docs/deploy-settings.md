@@ -7,17 +7,82 @@ so `Admin:PasswordHash` becomes `Admin__PasswordHash`.
 
 Set each of these before the first deploy, and check the list again whenever the API gains a setting.
 
+## What is deployed
+
+Everything is in the Azure subscription *TenebrousLands Subscription* (pay-as-you-go), in the resource group
+`rg-tenebrous-management`, region East US. It was made with the Azure CLI. No name here is a secret.
+
+| What | Name | Address or note |
+| --- | --- | --- |
+| API | Container App `ca-tenebrous-management-api` | https://ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io. 0.25 vCPU and 0.5 GiB, scales from 0 to 1 replica. |
+| Its environment | Container Apps environment `cae-tenebrous-management` | Consumption plan |
+| Its logs | Log Analytics workspace `log-tenebrous-management` | Capped at 0.1 GB a day, kept 30 days |
+| Admin site | Static Web App `swa-tenebrous-management` | https://purple-tree-0b07d740f.8.azurestaticapps.net, Free tier, region East US 2 (Free has no East US) |
+| API image | `ghcr.io/mrberto/tenebrousfishingdemo/management-api` | GitHub Container Registry, public, tagged with the commit |
+| Database | Neon, free tier, region AWS US East 1 | Not in Azure: a pay-as-you-go subscription has no free Azure PostgreSQL |
+| Deploy identity | Entra app registration `gh-tenebrous-management-deploy` | Contributor on the resource group only. Its federated credential trusts workflow runs on `main` of this repository, so GitHub stores no Azure secret. |
+| Budget | `tenebrous-monthly-5usd` | $5 a month on the subscription. Emails the Owner at 50%, 80% and 100% of actual spend, and at 100% forecast. |
+
+Each of these is free or inside a free allowance, so a month should cost $0. The API scales to zero when idle, so the
+first request after a quiet spell takes a few seconds longer.
+
+## How a deploy runs
+
+A push to `main` runs [`ci.yml`](../.github/workflows/ci.yml). After the API and site jobs pass, `Deploy API` pushes
+the image to ghcr.io, points the Container App at it and waits until `/health` answers `Healthy`. Then
+`Deploy admin site` builds the site with the API's address as `VITE_API_URL` and uploads it. A failing test stops both.
+A pull request runs the tests only.
+
+The deploy jobs sign in to Azure with OIDC and need three repository variables (Settings → Secrets and variables →
+Actions → Variables). They are ids, not secrets, but they are kept out of this public repo:
+
+| Variable | Where to find its value |
+| --- | --- |
+| `AZURE_CLIENT_ID` | Azure portal → Microsoft Entra ID → App registrations → `gh-tenebrous-management-deploy` → Overview → Application (client) ID |
+| `AZURE_TENANT_ID` | The same Overview page → Directory (tenant) ID |
+| `AZURE_SUBSCRIPTION_ID` | Azure portal → Subscriptions → *TenebrousLands Subscription* → Subscription ID |
+
+With any of them missing, `azure/login` fails with "Not all values are present". "No matching federated identity
+record found" means the run was not on `main`.
+
+The first push creates the image package on ghcr.io. If `Deploy API` then waits on `/health` and the Container App's
+log says the image pull was unauthorized, the package is private: on GitHub, open the package, then Package settings →
+Change visibility → Public, and run the workflow again.
+
 ## The API (Azure Container Apps)
 
 | Environment variable | Secret | What it is |
 | --- | --- | --- |
-| `ConnectionStrings__ManagementDb` | Yes | The Azure PostgreSQL connection string. |
+| `ConnectionStrings__ManagementDb` | Yes | The PostgreSQL connection string, in the Npgsql form `Host=…;Database=…;Username=…;Password=…;SSL Mode=Require`. |
 | `Admin__Username` | No | The admin's username. |
 | `Admin__PasswordHash` | Yes | The hash of the admin's password. [docs/admin-password.md](admin-password.md) shows how to make it. |
 | `Jwt__SigningKey` | Yes | A random key of 32 bytes, base64 encoded, that signs the sign-in tokens. Never reuse the development key. |
 | `AdminSite__Origins__0` | No | The admin site's address, such as `https://<your-site>.azurestaticapps.net`, with no trailing `/`. The API refuses the site's requests (CORS) from any other address. |
 | `Database__MigrateOnStartup` | No | `true` while the API runs as a single replica. With several, run migrations from the deploy pipeline instead and set it to `false`. |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | No | `true`. Container Apps' ingress is a proxy, so without it every visitor looks like the proxy's address and shares one sign-in limit (5 a minute) and one guest limit (30 a minute). |
+
+The secret ones are Container App secrets (`db-connection`, `admin-password-hash`, `jwt-signing-key`), and the
+environment variables point to them with `secretref:`. To replace one, put the secret's name in place of `<name>` and
+the new value in place of `<value>`, keeping the quotes:
+
+```powershell
+az containerapp secret set -g rg-tenebrous-management -n ca-tenebrous-management-api --secrets "<name>=<value>"
+```
+
+It prints nothing when it worked. The app reads secrets when it starts, so restart it next. This lists the revisions:
+
+```powershell
+az containerapp revision list -g rg-tenebrous-management -n ca-tenebrous-management-api -o table
+```
+
+With the newest revision's name in place of `<revision>`:
+
+```powershell
+az containerapp revision restart -g rg-tenebrous-management -n ca-tenebrous-management-api --revision <revision>
+```
+
+A value typed on the command line stays in your shell history. Clear it afterwards, or set the secret in the portal
+instead (the Container App → Settings → Secrets).
 
 If a required setting is missing, the API stops at start-up and its log names the setting. With the forwarded headers
 setting missing, the API starts but the log line `Rate limit refused ... from <address>` shows the same address for
@@ -27,7 +92,7 @@ every visitor.
 
 | Build variable | What it is |
 | --- | --- |
-| `VITE_API_URL` | The API's address, such as `https://<your-api>.azurecontainerapps.io`. It is read when the site is built, so changing it means building again. |
+| `VITE_API_URL` | The API's address, such as `https://<your-api>.azurecontainerapps.io`. It is read when the site is built, so changing it means building again. The deploy job reads it from the Container App, so nobody sets it by hand. |
 
 A site built without it shows "VITE_API_URL is not set" on the sign-in form. A wrong address shows "Can't reach the
 API".
@@ -35,4 +100,12 @@ API".
 ## Checking it worked
 
 Open the API's `/health` address in a browser: it answers `Healthy` when the API is up and reaches the database. Then
-sign in on the admin site as the admin and as a guest.
+sign in on the admin site as the admin and as a guest. Last, check that `GET /fish` answers with the list and an
+`ETag`:
+
+```powershell
+curl.exe -i https://ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io/fish
+```
+
+It starts with `HTTP/1.1 200 OK` and has an `ETag:` line. If the site says "Can't reach the API" while `/health`
+answers, the site's address is missing from `AdminSite__Origins__0`.

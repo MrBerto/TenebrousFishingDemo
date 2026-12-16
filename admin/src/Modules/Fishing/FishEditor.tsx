@@ -76,8 +76,7 @@ export function FishEditor({ token, fish, readOnly, onSaved, onDeleted, onFailed
     }
   }
 
-  /** While a size box is empty or half typed it holds NaN; the preview keeps the saved size until it is a number. */
-  const previewSize = (field: 'minSize' | 'maxSize') => (Number.isNaN(edit[field]) ? fish[field] : edit[field])
+  const typedSizeOrSaved = (field: 'minSize' | 'maxSize') => (Number.isNaN(edit[field]) ? fish[field] : edit[field])
   const kind = fish.isCustom ? `Custom ${baseFish.name}` : 'Default'
 
   return (
@@ -88,7 +87,7 @@ export function FishEditor({ token, fish, readOnly, onSaved, onDeleted, onFailed
       note={`${kind} · edited ${new Date(fish.updatedAt).toLocaleString()}`}
       onSubmit={save}
     >
-      <FishPreview baseFish={baseFish} tint={edit.tint} minSize={previewSize('minSize')} maxSize={previewSize('maxSize')} />
+      <FishPreview baseFish={baseFish} tint={edit.tint} minSize={typedSizeOrSaved('minSize')} maxSize={typedSizeOrSaved('maxSize')} />
       <fieldset className="fields" disabled={readOnly}>
         <FishFields
           formId={formId}

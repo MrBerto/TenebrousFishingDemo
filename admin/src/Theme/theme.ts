@@ -1,8 +1,4 @@
-/**
- * The site's themes. Every colour, font and themed image is a CSS variable in ../index.css: Teal sets them all under
- * `:root`, and each other theme overrides what it changes under `:root[data-theme='…']`. Components never name a
- * colour, font or image themselves. A new theme is added here and in index.css.
- */
+/** The site's themes, each one a block of variables in ../index.css. A new theme is added in both. */
 export const themes = [
   { id: 'teal', name: 'Teal' },
   { id: 'medieval', name: 'Medieval' },

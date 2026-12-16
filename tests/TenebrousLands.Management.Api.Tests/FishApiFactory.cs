@@ -41,8 +41,8 @@ public sealed class FishApiFactory : WebApplicationFactory<Program>, IAsyncLifet
     }
 
     /// <summary>
-    /// Signs in once per factory and reuses the token: sign-in is limited to 5 a minute, and the test server's requests
-    /// all share one address.
+    /// Signs in once per factory and reuses the token: sign-in is limited to
+    /// <see cref="AdminSignIn.SignInsPerMinute"/> a minute, and the test server's requests all share one address.
     /// </summary>
     public async Task<HttpClient> SignedInClient() =>
         ClientWith(await (_editorToken ??= TokenFrom(client =>

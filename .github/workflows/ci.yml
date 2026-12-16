@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# Resource names only; every secret is in the Container App's secret store. docs/deploy-settings.md lists them all.
+env:
+  AZURE_RESOURCE_GROUP: rg-tenebrous-management
+  AZURE_CONTAINER_APP: ca-tenebrous-management-api
+  AZURE_STATIC_WEB_APP: swa-tenebrous-management
+
 jobs:
   api:
     name: API and contracts
@@ -60,3 +66,115 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL: https://example.invalid
+
+  # Deploys run only for a push to main, and only after both jobs above passed: a failing test stops them.
+  deploy-api:
+    name: Deploy API
+    needs: [api, admin]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-api
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    outputs:
+      api-url: ${{ steps.address.outputs.api-url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}/management-api:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the image
+        run: |
+          docker build --pull -f src/TenebrousLands.Management.Api/Dockerfile \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            -t "${{ steps.image.outputs.name }}" .
+          docker push "${{ steps.image.outputs.name }}"
+
+      # OIDC: Azure trusts this repository's main branch, so no Azure secret is stored in GitHub.
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the image
+        run: >
+          az containerapp update -g "$AZURE_RESOURCE_GROUP" -n "$AZURE_CONTAINER_APP"
+          --image "${{ steps.image.outputs.name }}" --revision-suffix "r${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          --only-show-errors -o none
+
+      - name: API address
+        id: address
+        run: |
+          fqdn=$(az containerapp show -g "$AZURE_RESOURCE_GROUP" -n "$AZURE_CONTAINER_APP" --query properties.configuration.ingress.fqdn -o tsv)
+          echo "api-url=https://$fqdn" >> "$GITHUB_OUTPUT"
+
+      # The app scales to zero, so the first answer can take a while: start-up plus any migration.
+      - name: Check /health answers Healthy
+        run: |
+          for attempt in $(seq 1 20); do
+            answer=$(curl -sS --max-time 30 "${{ steps.address.outputs.api-url }}/health" || true)
+            echo "Attempt $attempt: ${answer:-no answer}"
+            [ "$answer" = "Healthy" ] && exit 0
+            sleep 15
+          done
+          echo "::error::/health never answered Healthy. Check the Container App's log stream in the Azure portal."
+          exit 1
+
+  deploy-admin:
+    name: Deploy admin site
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    concurrency: deploy-admin
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+
+      - run: npm ci
+        working-directory: admin
+
+      - name: Build
+        run: npm run build
+        working-directory: admin
+        env:
+          VITE_API_URL: ${{ needs.deploy-api.outputs.api-url }}
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # The site's deployment token is read at run time through OIDC, so it is never stored in GitHub.
+      - name: Static Web Apps deployment token
+        id: swa
+        run: |
+          token=$(az staticwebapp secrets list -g "$AZURE_RESOURCE_GROUP" -n "$AZURE_STATIC_WEB_APP" --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.swa.outputs.token }}
+          action: upload
+          app_location: admin/dist
+          skip_app_build: true
+          skip_api_build: true

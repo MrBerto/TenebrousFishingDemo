@@ -6,8 +6,10 @@ namespace TenebrousLands.Management.Contracts.Fishing
     /// <summary>A fish's colour tint, written <c>#RRGGBB</c>. White leaves the fish's texture as it is.</summary>
     public static class FishTint
     {
+        /// <summary>White: the texture as it is.</summary>
         public const string None = "#FFFFFF";
 
+        /// <summary>Whether <paramref name="tint"/> is written <c>#RRGGBB</c>, in either case.</summary>
         public static bool IsValid(string tint)
         {
             if (tint == null || tint.Length != 7 || tint[0] != '#')

@@ -6,6 +6,7 @@ namespace TenebrousLands.Management.Contracts.Fishing
     /// </summary>
     public static class FishSize
     {
+        /// <summary>The size the game draws a model at today.</summary>
         public const float Normal = 1f;
     }
 }

@@ -20,7 +20,11 @@ game itself lives in the private TenebrousLands repo (`Showcase/FishingShowcase`
   `ManagementDataSetup`, and `Contracts/<Module>/` when the game needs it. A module never imports from another module; what two modules share moves to the shared code
   (`admin/src/Login`, `CustomControls`, `Theme`, `http.ts`; `Api/Admin`).
 - Shared models target .NET Standard 2.1 and C# 9 at most, so Unity can compile them. No dependencies in that project.
-- C# naming as in the game repo: `_privateField`, `PascalCase`. Names over comments; `///` XML doc where a comment stays.
+- The rules below in full, with their reasons: [docs/standards.md](docs/standards.md). Why the code is shaped as it
+  is: [docs/design-decisions.md](docs/design-decisions.md). The C# style rules are in `.editorconfig` and fail the build.
+- C# naming as in the game repo: `_privateField` (static too), `PascalCase`. Names over comments; `///` XML doc (JSDoc
+  in TypeScript) where a comment stays. A *why* inside a body moves to a named test and `docs/design-decisions.md`.
+  Contracts documents every public member.
 - A name says what kind of thing it holds, in C# and TypeScript alike. A bare domain noun is only for that domain
   object: `fish` is a `Fish`, `fishList` a `FishList`. A service, collection or helper around it says so:
   `fishRepository`, `fishRoutes`, `fishApi`, `customFish` for a list. No name that reads as two things in the same

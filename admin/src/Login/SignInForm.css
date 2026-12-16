@@ -1,3 +1,2 @@
-/* The sign-in form. Colours and fonts come from the theme variables in index.css. */
 .sign-in { max-width: 380px; }
 .guest-choice { margin: 0; font-size: 0.9rem; color: var(--muted); }

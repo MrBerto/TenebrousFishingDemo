@@ -27,7 +27,6 @@ function inShownOrder(allFish: Fish[]): Fish[] {
 export function FishingModule({ session, onFailed, onSucceeded }: ModuleProps) {
   const [list, setList] = useState<FishList | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
-  /** Counts the loads asked for; Try again moves it on, which loads the list again. */
   const [loadAttempt, setLoadAttempt] = useState(0)
   const { token } = session
   const readOnly = !canEdit(session)
@@ -68,7 +67,6 @@ export function FishingModule({ session, onFailed, onSucceeded }: ModuleProps) {
     setList(previous => previous && { version: added.updatedAt, fish: [...previous.fish, added] })
   }
 
-  /** The API does not answer a delete with the new version; the site never shows it, so the old one stays. */
   function remove(id: string) {
     onSucceeded()
     setList(previous => previous && { ...previous, fish: previous.fish.filter(f => f.id !== id) })

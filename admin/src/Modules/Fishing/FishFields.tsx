@@ -17,7 +17,6 @@ interface Props {
 
 /** The name, tint and size fields shared by a fish's editor and the new custom fish form. */
 export function FishFields({ formId, edit, onChange, problems, baseFish, nameEditable, children }: Props) {
-  /** Ids that tie each input to its label and to its problems, which screen readers then read as its description. */
   const inputId = (field: keyof FishEdit) => `${formId}-${field}`
   const problemProps = (field: keyof FishEdit) => ({
     'aria-invalid': Boolean(problems[field]),

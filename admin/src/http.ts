@@ -44,10 +44,7 @@ export async function post<Answer, Field extends string = string>(
   return (await response.json()) as Answer
 }
 
-/**
- * Sends `body` as JSON with the signed-in user's token and returns the API's JSON answer. A refusal that names one of
- * `formFields` becomes an `EditRefused`, so the form can show it beside that field.
- */
+/** As `post`, with PUT. */
 export async function put<Answer, Field extends string = string>(
   path: string,
   token: string,

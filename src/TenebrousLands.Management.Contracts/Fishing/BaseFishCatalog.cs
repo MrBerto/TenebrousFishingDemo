@@ -10,10 +10,12 @@ namespace TenebrousLands.Management.Contracts.Fishing
     {
         /// <summary>The fish worth 1 food stay close to their model's size.</summary>
         public const float SmallFishSmallest = 0.5f;
+        /// <inheritdoc cref="SmallFishSmallest"/>
         public const float SmallFishLargest = 1.5f;
 
         /// <summary>A carp can grow twice as big as the others.</summary>
         public const float CarpSmallest = 0.5f;
+        /// <inheritdoc cref="CarpSmallest"/>
         public const float CarpLargest = 3f;
 
         private static readonly BaseFish[] _all =
@@ -25,6 +27,7 @@ namespace TenebrousLands.Management.Contracts.Fishing
             new BaseFish("fish9", "Common Carp", FishWater.Freshwater, CarpSmallest, CarpLargest),
         };
 
+        /// <summary>Every species, in the order the game and the admin site list them.</summary>
         public static IReadOnlyList<BaseFish> All => _all;
 
         /// <summary>The species with this id, or null when there is none.</summary>
