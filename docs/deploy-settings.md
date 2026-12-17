@@ -19,7 +19,7 @@ Everything is in the Azure subscription *TenebrousLands Subscription* (pay-as-yo
 | Its logs | Log Analytics workspace `log-tenebrous-management` | Capped at 0.1 GB a day, kept 30 days |
 | Admin site | Static Web App `swa-tenebrous-management` | https://admin.tenebrouslands.com, also at its own address https://purple-tree-0b07d740f.8.azurestaticapps.net. Free tier, region East US 2 (Free has no East US). |
 | Domain | `tenebrouslands.com`, registered at Cloudflare | DNS at Cloudflare; see [The domain](#the-domain) |
-| API image | `ghcr.io/mrberto/tenebrousfishingdemo/management-api` | GitHub Container Registry, public, tagged with the commit |
+| API image | `ghcr.io/mrberto/tenebrouslandsmanagement/management-api` | GitHub Container Registry, public, tagged with the commit |
 | Database | Neon, free tier, region AWS US East 1 | Not in Azure: a pay-as-you-go subscription has no free Azure PostgreSQL |
 | Deploy identity | Entra app registration `gh-tenebrous-management-deploy` | Contributor on the resource group only. Its federated credential trusts workflow runs on `main` of this repository, so GitHub stores no Azure secret. |
 | Budget | `tenebrous-monthly-5usd` | $5 a month on the subscription. Emails the Owner at 50%, 80% and 100% of actual spend, and at 100% forecast. |
@@ -47,9 +47,13 @@ With any of them missing, `azure/login` fails with "Not all values are present".
 
 The federated credential (`github-main` on the app registration) must match the subject GitHub puts in the token,
 character for character. GitHub writes the owner and repository with their numeric ids:
-`repo:MrBerto@35472878/TenebrousFishingDemo@1461598222:ref:refs/heads/main`. "AADSTS700213: No matching federated
+`repo:MrBerto@35472878/TenebrousLandsManagement@1461598222:ref:refs/heads/main`. "AADSTS700213: No matching federated
 identity record found" means they differ: the job log prints the subject GitHub sent on the line `subject claim -`.
 Renaming or transferring the repository changes it, and so does running the deploy from another branch.
+
+A rename also changes the image path, because `ci.yml` names the image `ghcr.io/${GITHUB_REPOSITORY,,}/management-api`.
+The first deploy after a rename pushes a new package. It may start private: open it on GitHub → Package settings, make
+it public, and under Manage Actions access give this repository the Write role.
 
 The image package on ghcr.io is public and linked to this repository, so its workflows may push to it and Azure pulls
 it without a password. The very first push, which created the package, failed with "error from registry: denied";
