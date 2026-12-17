@@ -7,7 +7,7 @@ game itself lives in the private TenebrousLands repo (`Showcase/FishingShowcase`
 
 - `contracts/` — the JSON of `GET /fish`. The game and the API both test against the sample. Change it deliberately.
 - Stack: .NET 10 minimal API, EF Core + Npgsql, PostgreSQL; React + TypeScript (Vite); Docker; GitHub Actions; Azure
-  (Container Apps, Static Web Apps, PostgreSQL).
+  (Container Apps, Static Web Apps); the deployed database is Neon's free PostgreSQL.
 - Projects: `TenebrousLands.Management.Api` (endpoints, sign-in), `.Data` (`ManagementDb`, records, repositories,
   migrations), `.Contracts` (shared with Unity). Database code goes in Data, never in the API.
 - The API reaches the database only through a module's repository interface (`IFishRepository`), injected into the

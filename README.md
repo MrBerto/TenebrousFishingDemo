@@ -8,8 +8,13 @@ The game is *Tenebrous Lands*, a procedurally generated medieval game in Unity; 
 fishing scene. The game's own code and art live in a private repository (the art is licensed); this repository is
 everything around it: the API, the database, the admin site, the shared contracts and the pipeline that ships them.
 
-> **Status:** in progress. API, database, contract and admin site run locally; Azure deployment and the iPhone build
-> are next. See [Milestones](#milestones).
+> **Status:** in progress. Every push to `main` that passes the tests deploys the API to Azure Container Apps and the
+> admin site to Azure Static Web Apps; the game reading the deployed API is next. See [Milestones](#milestones).
+
+| | Address |
+| --- | --- |
+| API | https://ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io (`/health`, `/fish`) |
+| Admin site | https://purple-tree-0b07d740f.8.azurestaticapps.net |
 
 ## How it fits together
 
@@ -17,7 +22,7 @@ everything around it: the API, the database, the admin site, the shared contract
 flowchart LR
     admin["Admin site<br/>React + TypeScript<br/>(Azure Static Web Apps)"]
     api["Management API<br/>.NET 10 minimal API<br/>(Azure Container Apps)"]
-    db[("PostgreSQL<br/>(Azure Database)")]
+    db[("PostgreSQL<br/>(Neon, free tier)")]
     game["iPhone game<br/>Unity"]
     cache["Saved fish<br/>on the phone"]
     builtin["Default fish<br/>built into the game"]
@@ -46,7 +51,7 @@ flowchart LR
 | [`src/TenebrousLands.Management.Api`](src/TenebrousLands.Management.Api/) | The API: admin sign-in in `Admin/`, each module's endpoints in its own folder (`Fishing/`) |
 | [`admin/`](admin/) | The admin site: React + TypeScript on Vite. See [The admin site's folders](#the-admin-sites-folders). Pictures of the base fish are in `admin/public/fish/`. |
 | [`tests/`](tests/) | xUnit: the rules and contract (`Contracts.Tests`), the endpoints against a fake repository (`Api.UnitTests`, no Docker), and the whole API against a real PostgreSQL in Docker (`Api.Tests`) |
-| [`.github/workflows/`](.github/workflows/) | CI: build, test, lint, Docker image |
+| [`.github/workflows/`](.github/workflows/) | CI: build, test, lint, Docker image; on `main`, deploy the API and the admin site to Azure. See [docs/deploy-settings.md](docs/deploy-settings.md). |
 | [`docs/`](docs/) | How-tos, such as [changing the admin password](docs/admin-password.md), [changing the database](docs/database-migrations.md), [adding the fish pictures](docs/fish-pictures.md) and [the settings a deployed environment needs](docs/deploy-settings.md) |
 
 ## Modules

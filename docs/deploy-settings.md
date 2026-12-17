@@ -42,12 +42,22 @@ Actions → Variables). They are ids, not secrets, but they are kept out of this
 | `AZURE_TENANT_ID` | The same Overview page → Directory (tenant) ID |
 | `AZURE_SUBSCRIPTION_ID` | Azure portal → Subscriptions → *TenebrousLands Subscription* → Subscription ID |
 
-With any of them missing, `azure/login` fails with "Not all values are present". "No matching federated identity
-record found" means the run was not on `main`.
+With any of them missing, `azure/login` fails with "Not all values are present".
 
-The first push creates the image package on ghcr.io. If `Deploy API` then waits on `/health` and the Container App's
-log says the image pull was unauthorized, the package is private: on GitHub, open the package, then Package settings →
-Change visibility → Public, and run the workflow again.
+The federated credential (`github-main` on the app registration) must match the subject GitHub puts in the token,
+character for character. GitHub writes the owner and repository with their numeric ids:
+`repo:MrBerto@35472878/TenebrousFishingDemo@1461598222:ref:refs/heads/main`. "AADSTS700213: No matching federated
+identity record found" means they differ: the job log prints the subject GitHub sent on the line `subject claim -`.
+Renaming or transferring the repository changes it, and so does running the deploy from another branch.
+
+The image package on ghcr.io is public and linked to this repository, so its workflows may push to it and Azure pulls
+it without a password. The very first push, which created the package, failed with "error from registry: denied";
+re-running the job worked. If a push is denied again, open the package on GitHub → Package settings → Manage Actions
+access and check that this repository has the Write role.
+
+If `/health` answers `500` while the log shows `FormatException` from `AdminSignIn.SigningKey`, the
+`jwt-signing-key` secret is not plain base64. Making the key in Git Bash on Windows can leave a carriage return on
+its end; make it in PowerShell with `[Convert]::ToBase64String` instead.
 
 ## The API (Azure Container Apps)
 
