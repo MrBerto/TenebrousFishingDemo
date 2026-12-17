@@ -14,10 +14,11 @@ Everything is in the Azure subscription *TenebrousLands Subscription* (pay-as-yo
 
 | What | Name | Address or note |
 | --- | --- | --- |
-| API | Container App `ca-tenebrous-management-api` | https://ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io. 0.25 vCPU and 0.5 GiB, scales from 0 to 1 replica. |
+| API | Container App `ca-tenebrous-management-api` | https://api.tenebrouslands.com, also at its own address https://ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io. 0.25 vCPU and 0.5 GiB, scales from 0 to 1 replica. |
 | Its environment | Container Apps environment `cae-tenebrous-management` | Consumption plan |
 | Its logs | Log Analytics workspace `log-tenebrous-management` | Capped at 0.1 GB a day, kept 30 days |
-| Admin site | Static Web App `swa-tenebrous-management` | https://purple-tree-0b07d740f.8.azurestaticapps.net, Free tier, region East US 2 (Free has no East US) |
+| Admin site | Static Web App `swa-tenebrous-management` | https://admin.tenebrouslands.com, also at its own address https://purple-tree-0b07d740f.8.azurestaticapps.net. Free tier, region East US 2 (Free has no East US). |
+| Domain | `tenebrouslands.com`, registered at Cloudflare | DNS at Cloudflare; see [The domain](#the-domain) |
 | API image | `ghcr.io/mrberto/tenebrousfishingdemo/management-api` | GitHub Container Registry, public, tagged with the commit |
 | Database | Neon, free tier, region AWS US East 1 | Not in Azure: a pay-as-you-go subscription has no free Azure PostgreSQL |
 | Deploy identity | Entra app registration `gh-tenebrous-management-deploy` | Contributor on the resource group only. Its federated credential trusts workflow runs on `main` of this repository, so GitHub stores no Azure secret. |
@@ -67,7 +68,7 @@ its end; make it in PowerShell with `[Convert]::ToBase64String` instead.
 | `Admin__Username` | No | The admin's username. |
 | `Admin__PasswordHash` | Yes | The hash of the admin's password. [docs/admin-password.md](admin-password.md) shows how to make it. |
 | `Jwt__SigningKey` | Yes | A random key of 32 bytes, base64 encoded, that signs the sign-in tokens. Never reuse the development key. |
-| `AdminSite__Origins__0` | No | The admin site's address, such as `https://<your-site>.azurestaticapps.net`, with no trailing `/`. The API refuses the site's requests (CORS) from any other address. |
+| `AdminSite__Origins__0`, `AdminSite__Origins__1`, … | No | Each address the admin site is served from, with no trailing `/`. The API refuses the site's requests (CORS) from any other address. Deployed: `__0` is `https://purple-tree-0b07d740f.8.azurestaticapps.net`, `__1` is `https://admin.tenebrouslands.com`. |
 | `Database__MigrateOnStartup` | No | `true` while the API runs as a single replica. With several, run migrations from the deploy pipeline instead and set it to `false`. |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | No | `true`. Container Apps' ingress is a proxy, so without it every visitor looks like the proxy's address and shares one sign-in limit (5 a minute) and one guest limit (30 a minute). |
 
@@ -102,7 +103,7 @@ every visitor.
 
 | Build variable | What it is |
 | --- | --- |
-| `VITE_API_URL` | The API's address, such as `https://<your-api>.azurecontainerapps.io`. It is read when the site is built, so changing it means building again. The deploy job reads it from the Container App, so nobody sets it by hand. |
+| `VITE_API_URL` | The API's address, `https://api.tenebrouslands.com`. It is read when the site is built, so changing it means building again. The deploy job sets it from `API_URL` at the top of [`ci.yml`](../.github/workflows/ci.yml), which is also the address its `/health` check calls. |
 
 A site built without it shows "VITE_API_URL is not set" on the sign-in form. A wrong address shows "Can't reach the
 API".
@@ -114,8 +115,31 @@ sign in on the admin site as the admin and as a guest. Last, check that `GET /fi
 `ETag`:
 
 ```powershell
-curl.exe -i https://ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io/fish
+curl.exe -i https://api.tenebrouslands.com/fish
 ```
 
 It starts with `HTTP/1.1 200 OK` and has an `ETag:` line. If the site says "Can't reach the API" while `/health`
-answers, the site's address is missing from `AdminSite__Origins__0`.
+answers, the site's address is missing from the `AdminSite__Origins__…` settings.
+
+## The domain
+
+`tenebrouslands.com` is registered at Cloudflare, and its DNS is there too. Three records point it at Azure:
+
+| Type | Name | Content | Proxy status |
+| --- | --- | --- | --- |
+| `CNAME` | `admin` | `purple-tree-0b07d740f.8.azurestaticapps.net` | DNS only |
+| `CNAME` | `api` | `ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io` | DNS only |
+| `TXT` | `asuid.api` | The Container App's custom domain verification id | |
+
+Keep both CNAMEs **DNS only** (the grey cloud). With Cloudflare's proxy on, Azure can't renew its HTTPS certificates
+for the two names, and they stop working when the current ones expire. Azure issues and renews both certificates
+itself, free.
+
+This prints the verification id for the `TXT` record:
+
+```powershell
+az containerapp show -g rg-tenebrous-management -n ca-tenebrous-management-api --query properties.customDomainVerificationId -o tsv
+```
+
+The site's name was attached with `az staticwebapp hostname set`, and the API's with `az containerapp hostname add`,
+then `az containerapp hostname bind --validation-method CNAME`, which also makes its certificate.

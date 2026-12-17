@@ -13,8 +13,8 @@ everything around it: the API, the database, the admin site, the shared contract
 
 | | Address |
 | --- | --- |
-| API | https://ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io (`/health`, `/fish`) |
-| Admin site | https://purple-tree-0b07d740f.8.azurestaticapps.net |
+| API | https://api.tenebrouslands.com (`/health`, `/fish`) |
+| Admin site | https://admin.tenebrouslands.com |
 
 ## How it fits together
 
