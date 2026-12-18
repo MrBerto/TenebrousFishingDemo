@@ -123,6 +123,21 @@ which shows `ConfirmDialog`: the browser's native `<dialog>` opened with `showMo
 - **Revisit:** if the site needs many richer controls (menus, date pickers), weigh a headless library that leaves the
   styling to the theme.
 
+### The sign-in says when the database is waking up
+
+*2026-12-18.* When a sign-in has not answered after `slowSignInDelayMs` (2 seconds), `SignInForm` shows "Please wait
+a few more seconds: the systems are getting ready for you." under the button. The message goes away when the sign-in
+answers or fails.
+
+- **Why:** the deployed database is Neon's free PostgreSQL, which suspends when idle. The first request after a quiet
+  spell, usually the first sign-in of the day, waits 10 to 20 seconds while it starts. Without the message, the
+  button only reads "Signing in…" for that long and the site looks stuck.
+- **How:** the message is a `role="status"` paragraph that is always in the page and empty until it is needed, so a
+  screen reader announces the text when it arrives. A live region added together with its text is often not
+  announced. While empty it is positioned absolutely, so it adds no gap under the button.
+- **Pinned by:** the three tests in `SignInForm.test.tsx`.
+- **Revisit:** if the database moves to a plan that doesn't sleep, the message can go.
+
 ## Tests
 
 ### One database or factory per test class that uses up a limit
