@@ -4,6 +4,8 @@ A management website that changes a mobile game while you watch. It is built fro
 The first is **Fishing**: recolor a fish, make it bigger, or add a custom fish on the site, tap **Refresh** in the
 iPhone game, and the changed fish is in the lake.
 
+![The fishing page of the admin site](docs/images/admin-fishing.png)
+
 The game is *Tenebrous Lands*, a procedurally generated medieval game in Unity; the fishing module drives its lake-shore
 fishing scene. The game's own code and art live in a private repository (the art is licensed); this repository is
 everything around it: the API, the database, the admin site, the shared contracts and the pipeline that ships them.
