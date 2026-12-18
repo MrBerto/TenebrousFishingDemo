@@ -51,6 +51,17 @@ an add or an edit the site takes the version from the saved fish's `updatedAt`; 
 - **Revisit:** if the site starts sending the version back, for example as `If-Match` to catch two editors at once.
   Then a delete must answer with the new version.
 
+### The grid view keeps its side-panel column on a wide screen
+
+*2026-12-17.* In the fishing page's grid view, the column for the chosen fish's card is always there on a wide screen,
+showing "No fish chosen" until a fish is picked. On a narrow screen (`narrowScreen` in `FishGrid.tsx`, 800 px) the
+open card takes the grid's place instead, and the grid comes back once the card is saved, added or closed.
+
+- **Why:** a column that appeared only when a fish was chosen made the grid narrower on the first click, so the rows
+  moved under the pointer. On a phone there is no room for both, and a card below a long grid is out of sight.
+- **Revisit:** if the side panel needs to grow wider than its fixed 340 px, or the grid gets more columns than fit
+  beside it.
+
 ## Admin site
 
 ### Roles live in the signed token
@@ -82,6 +93,35 @@ system's dark mode, so other themes always start from the light values.
 
 - **Why:** a new theme is a short list of overrides and can't leave a variable unset. A component never names a
   colour, so a theme change never touches a component.
+
+### Display preferences fall back when storage fails
+
+*2026-12-17.* The theme and each module's view are kept in `localStorage` through `savedChoice.ts`. Reading or saving
+one is wrapped in a `catch` that falls back to the default (or keeps the choice for this visit only) and warns in the
+console. This is the one exception to "no `catch` that only logs and carries on" in docs/standards.md.
+
+- **Why it can fail:** `localStorage` can throw, not only return nothing. Blocking site data or cookies (by the user
+  or a browser policy) makes even a read throw a `SecurityError`. A full quota makes a save throw a
+  `QuotaExceededError`. Some browsers, older Safari especially, gave private windows a zero quota, so every save threw.
+  A page inside another site's iframe can have its storage partitioned or blocked.
+- **Why falling back is enough:** nothing is lost but a preference, and the page works the same. Without the `catch`,
+  `savedTheme()` in `main.tsx` runs before React starts, so a storage error would leave the whole site blank.
+- **Why a failure isn't remembered:** each read or save tries storage again. Most causes can clear while the page is
+  open (the user unblocks the site, space frees up), a retry costs one call on a rare user action, and remembering would
+  add state that could keep the site from saving after the cause is gone. A warning per failed attempt is acceptable.
+- **Revisit:** if a preference starts to matter beyond display (anything the user would miss), it needs a visible
+  message instead, or should live on the server.
+
+### Confirmations use the site's own dialog, not window.confirm or a UI library
+
+*2026-12-17.* Asking before a delete or before discarding unsaved changes goes through `CustomControls/useConfirm`,
+which shows `ConfirmDialog`: the browser's native `<dialog>` opened with `showModal()`, holding a `GroupBox`.
+
+- **Why:** `window.confirm` can't take the theme. The native dialog already gives a modal with a backdrop, keeps focus
+  inside it and closes on Escape, so a library such as Bootstrap would add a dependency and a second set of styles
+  that fight the theme variables, for nothing the browser lacks.
+- **Revisit:** if the site needs many richer controls (menus, date pickers), weigh a headless library that leaves the
+  styling to the theme.
 
 ## Tests
 

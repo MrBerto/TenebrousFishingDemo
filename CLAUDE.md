@@ -18,7 +18,9 @@ game itself lives in the private TenebrousLands repo (`Showcase/FishingShowcase`
 - A module is a folder of its own on every side: `admin/src/Modules/<Module>/` listed in `admin/src/modules.ts`,
   `Api/<Module>/` mapped in `Program.cs`, `Data/<Module>/` added to `ManagementDb` with its repository registered in
   `ManagementDataSetup`, and `Contracts/<Module>/` when the game needs it. A module never imports from another module; what two modules share moves to the shared code
-  (`admin/src/Login`, `CustomControls`, `Theme`, `http.ts`; `Api/Admin`).
+  (`admin/src/Login`, `CustomControls`, `Theme` and the files at the top of `admin/src`, such as `http.ts`;
+  `Api/Admin`). A hook or helper with nothing module-specific in it goes in the shared code even while only one module
+  uses it.
 - Shared models target .NET Standard 2.1 and C# 9 at most, so Unity can compile them. No dependencies in that project.
 - The rules below in full, with their reasons: [docs/standards.md](docs/standards.md). Why the code is shaped as it
   is: [docs/design-decisions.md](docs/design-decisions.md). The C# style rules are in `.editorconfig` and fail the build.

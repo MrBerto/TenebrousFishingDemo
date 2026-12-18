@@ -3,6 +3,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  position: relative;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -11,6 +12,9 @@
 .group-box-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .group-box-header small { color: var(--muted); }
 .group-box-ornament { display: none; }
+
+.group-box-close { position: absolute; top: 12px; right: 16px; font-size: 0.9rem; }
+.group-box-closable .group-box-header { padding-inline-end: 3.5em; flex-wrap: wrap; }
 
 /* frame.png's measurements, in the art's pixels: see docs/design-decisions.md, "The medieval frame". */
 :root[data-theme='medieval'] .group-box {
@@ -46,3 +50,6 @@
 :root[data-theme='medieval'] .group-box-ornament-top { top: calc(var(--frame-size) * -1); transform: translateX(-50%) scaleY(-1); }
 :root[data-theme='medieval'] .group-box-ornament-bottom { bottom: calc(var(--frame-size) * -1); }
 :root[data-theme='medieval'] .group-box-header { justify-content: center; flex-direction: column; align-items: center; gap: 0; }
+/* The medieval heading is centred, so it keeps the same room on both sides; Close sits inside the frame. */
+:root[data-theme='medieval'] .group-box-close { top: 0; right: 4px; }
+:root[data-theme='medieval'] .group-box-closable .group-box-header { padding-inline: 3.5em; }

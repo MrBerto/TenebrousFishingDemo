@@ -20,6 +20,8 @@
   --header-muted: #dcefeb;
   --header-line: #24524e;
   --error: #a3332b;
+  /* Behind a modal dialog. */
+  --backdrop: rgb(20 20 18 / 0.45);
   --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --heading-font: var(--font);
   --radius: 10px;
@@ -72,6 +74,7 @@
   --header-muted: #e2c99c;
   --header-line: #c99a5b;
   --error: #7a140c;
+  --backdrop: rgb(45 25 8 / 0.5);
   --font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   --heading-font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   --radius: 4px;

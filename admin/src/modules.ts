@@ -9,11 +9,17 @@ export interface ModuleProps {
   onFailed: (failure: unknown) => void
   /** Clears the banner once something has worked again. */
   onSucceeded: () => void
+  /**
+   * Tells the site whether the page holds changes that are not saved yet, so it asks before signing out, leaving the
+   * module or closing the tab. useUnsavedForms in unsavedChanges.ts keeps the count for a page with several forms.
+   */
+  onUnsavedChange: (unsaved: boolean) => void
 }
 
 /**
  * One part of Tenebrous Lands that the site manages. A new module is a folder under Modules/ with its page, its types
- * and its endpoints, and an entry in `modules`; the site gives it a tab, the sign-in and the error banner.
+ * and its endpoints, and an entry in `modules`; the site gives it a tab, the sign-in, the error banner and the question
+ * before unsaved changes are lost.
  */
 export interface AdminModule {
   /** In the address, as #<id>, so a module can be linked to. */

@@ -85,7 +85,8 @@ Say in the report which checks were mechanical and which were judgement.
   Check contrast (4.5:1 for body text) for text on the new surfaces, including text on the page background itself.
 - Accessible: every input has a label holding only that input, its error messages are tied to it with
   `aria-describedby` (not placed inside the label), buttons have a `type`, an `aria-label` sits only on an element
-  with a role, focus is visible, and nothing works by colour alone.
+  with a role, a dialog is named by its heading (`aria-labelledby`) and described by its message
+  (`aria-describedby`), focus is visible, and nothing works by colour alone.
 - Works at phone width; the site is shown live, sometimes from a phone.
 
 **API and contracts (C#)**

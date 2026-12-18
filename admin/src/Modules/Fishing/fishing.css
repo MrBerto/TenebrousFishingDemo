@@ -1,4 +1,43 @@
-.category-heading { margin: 0 0 12px; }
+.category-heading { margin: 0; }
+
+.fish-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+}
+.view-toggle { display: flex; }
+.view-toggle button { border: 1px solid var(--accent); border-radius: 0; padding: 4px 14px; }
+.view-toggle button:first-child { border-radius: calc(var(--radius) * 0.6) 0 0 calc(var(--radius) * 0.6); }
+.view-toggle button:last-child { border-radius: 0 calc(var(--radius) * 0.6) calc(var(--radius) * 0.6) 0; }
+.view-toggle button[aria-pressed='false'] { background: var(--field); color: var(--accent); }
+
+.fish-grid-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.fish-side-panel { position: sticky; top: 16px; }
+.fish-grid-layout.narrow { grid-template-columns: minmax(0, 1fr); }
+.fish-grid-layout.narrow .fish-side-panel { position: static; }
+.fish-grid-layout.narrow.with-side-panel .fish-grid { display: none; }
+:root[data-theme='medieval'] .fish-grid-layout { gap: 12px; }
+
+.fish-table-scroller { overflow-x: auto; }
+.fish-table { width: 100%; border-collapse: collapse; color: var(--text); }
+.fish-table th, .fish-table td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.fish-table thead th { font-family: var(--heading-font); font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.fish-table tbody th { font-weight: normal; }
+.fish-table tbody tr { cursor: pointer; }
+.fish-table tbody tr:hover { background: var(--preview); }
+.fish-table tbody tr.selected { background: var(--badge); color: var(--badge-text); }
+.fish-table tbody tr.selected button.link { color: var(--badge-text); }
+.fish-table tbody tr.selected .tint { color: inherit; }
+.fish-table button.link { text-align: left; }
+.tint-swatch { width: 18px; height: 18px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 3px; }
+
+@media (max-width: 600px) {
+  .fish-table .wide-only { display: none; }
+}
+
 .size-limits { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .tint { display: flex; align-items: center; gap: 10px; color: var(--text); }
 fieldset:disabled .tint button { visibility: hidden; }

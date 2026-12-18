@@ -75,6 +75,11 @@ export function findBaseFish(id: string): BaseFish | undefined {
   return baseFishCatalog.find(baseFish => baseFish.id === id)
 }
 
+/** "Default", or "Custom" and the base fish's name, as the cards and the grid label a fish. */
+export function fishKind(fish: Fish): string {
+  return fish.isCustom ? `Custom ${findBaseFish(fish.baseId)?.name ?? fish.baseId}` : 'Default'
+}
+
 export const FishSize = {
   normal: 1,
   /** The largest size any fish may have; the previews share this one scale, so a big carp looks big next to a chub. */

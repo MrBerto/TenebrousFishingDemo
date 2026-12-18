@@ -72,9 +72,9 @@ with a tab per module and the error banner are shared, so a module brings only i
 
 | Folder | What |
 | --- | --- |
-| `admin/src/` | `App.tsx` (the header, the module tabs, the sign-in gate and the error banner), `modules.ts`, `http.ts` (every request) and `index.css` (the theme variables and the shared styles) |
+| `admin/src/` | `App.tsx` (the header, the module tabs, the sign-in gate, the error banner and the question before unsaved changes are lost), `modules.ts`, `http.ts` (every request), `unsavedChanges.ts` (a page's count of unsaved forms), `savedChoice.ts` (display preferences kept between visits), `useMediaQuery.ts` and `index.css` (the theme variables and the shared styles) |
 | `admin/src/Login/` | The sign-in form and the session: signing in, signing out and the role |
-| `admin/src/CustomControls/` | Controls any module can use, such as `GroupBox` and `ProblemList` |
+| `admin/src/CustomControls/` | Controls any module can use, such as `GroupBox`, `ProblemList` and `useConfirm` (the themed confirmation dialog) |
 | `admin/src/Theme/` | The theme list, the theme picker and the Medieval theme's images |
 | `admin/src/Modules/<Module>/` | One folder per module |
 

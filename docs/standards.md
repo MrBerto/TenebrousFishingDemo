@@ -80,6 +80,9 @@ helper.
 ## Nothing fails silently
 
 - No empty `catch`, and no `catch` that only logs and carries on as if nothing happened.
+- Except reading or saving a display preference (theme, view) in `localStorage`: that falls back to the default and
+  warns in the console, since the page works either way. `savedChoice.ts` does it for every such preference; why
+  storage can fail is in [design-decisions.md](design-decisions.md), "Display preferences fall back when storage fails".
 - The API logs every failed request and answers with `ProblemDetails`, without internal details.
 - The site shows every failed request as a message the user can act on. A 401 signs the user out.
 - A dependency that must be present fails loudly: no `?.` that quietly does nothing.
@@ -103,7 +106,8 @@ Change the owner and the copy in the same change.
 
 - A module is a folder on every side: `admin/src/Modules/<Module>/`, `Api/<Module>/`, `Data/<Module>/`, and
   `Contracts/<Module>/` when the game needs it. A module never imports from another. Shared code lives in
-  `admin/src/Login`, `CustomControls`, `Theme`, `http.ts` and `Api/Admin`.
+  `admin/src/Login`, `CustomControls`, `Theme`, the files at the top of `admin/src` (such as `http.ts`) and
+  `Api/Admin`. A hook or helper with nothing module-specific in it goes there even while only one module uses it.
 - The API reaches the database only through a module's repository interface, such as `IFishRepository`. Records and
   `DbSet`s are `internal` to Data, and a repository speaks the Contracts classes. CLAUDE.md lists what the API may not
   name.
@@ -115,10 +119,14 @@ Change the owner and the copy in the same change.
 
 - Strict TypeScript. No `any`, and no `as` on outside data where a type guard can check it.
 - Every API call goes through `http.ts`.
+- A question to the user uses `CustomControls/useConfirm`, never `window.confirm`, so it takes the theme.
+- A form that can hold unsaved changes reports them, and its page passes them on through `onUnsavedChange` (with
+  `useUnsavedForms` for several forms), so the site asks before signing out, leaving the module or closing the tab.
 - Colours, fonts and themed images come only from the variables in `admin/src/index.css`. Teal sets every variable;
   other themes override only what they change. A new theme goes in `Theme/theme.ts` and `index.css` together.
 - Every input has a label, its problems are tied to it with `aria-describedby`, buttons have a `type`, and nothing
-  works by colour alone.
+  works by colour alone. A dialog is named by its heading (`aria-labelledby`) and described by its message
+  (`aria-describedby`).
 - It works at phone width.
 
 ## Tests

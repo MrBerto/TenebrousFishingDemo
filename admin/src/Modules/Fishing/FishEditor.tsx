@@ -1,10 +1,11 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { deleteCustomFish, editFish } from './fishApi.ts'
 import { EditRefused } from '../../http.ts'
 import { FishFields } from './FishFields.tsx'
 import { FishPreview } from './FishPreview.tsx'
 import { GroupBox } from '../../CustomControls/GroupBox.tsx'
-import { findBaseFish, normalizedName, problemsWith, type FieldProblems, type FishEdit, type Fish } from './fish.ts'
+import { useConfirm } from '../../CustomControls/useConfirm.tsx'
+import { findBaseFish, fishKind, normalizedName, problemsWith, type FieldProblems, type FishEdit, type Fish } from './fish.ts'
 
 interface Props {
   token: string
@@ -14,9 +15,13 @@ interface Props {
   onSaved: (fish: Fish) => void
   onDeleted: (id: string) => void
   onFailed: (failure: unknown) => void
+  /** Shows Close in the card's corner, for a card opened from the grid. */
+  onClose?: () => void
+  /** Told whether the card holds changes that are not saved yet, each time that changes, and false when it closes. */
+  onUnsavedChange?: (unsaved: boolean) => void
 }
 
-export function FishEditor({ token, fish, readOnly, onSaved, onDeleted, onFailed }: Props) {
+export function FishEditor({ token, fish, readOnly, onSaved, onDeleted, onFailed, onClose, onUnsavedChange }: Props) {
   const [edit, setEdit] = useState<FishEdit>({
     name: fish.name,
     tint: fish.tint,
@@ -26,23 +31,28 @@ export function FishEditor({ token, fish, readOnly, onSaved, onDeleted, onFailed
   const [problems, setProblems] = useState<FieldProblems>({})
   const [busy, setBusy] = useState<'saving' | 'deleting' | null>(null)
   const formId = useId()
+  const { confirm, dialog } = useConfirm()
   const baseFish = findBaseFish(fish.baseId)
+  const changed =
+    normalizedName(edit.name) !== fish.name ||
+    edit.tint.toUpperCase() !== fish.tint ||
+    edit.minSize !== fish.minSize ||
+    edit.maxSize !== fish.maxSize
+
+  useEffect(() => {
+    onUnsavedChange?.(changed)
+    return () => onUnsavedChange?.(false)
+  }, [changed, onUnsavedChange])
 
   if (!baseFish) {
     return (
-      <GroupBox className="fish" title={fish.name}>
+      <GroupBox className="fish" title={fish.name} onClose={onClose}>
         <p className="error">
           This fish is based on '{fish.baseId}', which this site does not know. Update the site's fish.ts.
         </p>
       </GroupBox>
     )
   }
-
-  const changed =
-    normalizedName(edit.name) !== fish.name ||
-    edit.tint.toUpperCase() !== fish.tint ||
-    edit.minSize !== fish.minSize ||
-    edit.maxSize !== fish.maxSize
 
   async function save(event: FormEvent) {
     event.preventDefault()
@@ -64,7 +74,13 @@ export function FishEditor({ token, fish, readOnly, onSaved, onDeleted, onFailed
 
   async function remove() {
     if (readOnly || !fish.isCustom) return
-    if (!window.confirm(`Delete ${fish.name}? The game drops it on its next Refresh.`)) return
+    const confirmed = await confirm({
+      title: `Delete ${fish.name}?`,
+      message: 'The game drops it on its next Refresh. This cannot be undone.',
+      confirmLabel: 'Delete',
+      danger: true,
+    })
+    if (!confirmed) return
 
     setBusy('deleting')
     try {
@@ -77,14 +93,14 @@ export function FishEditor({ token, fish, readOnly, onSaved, onDeleted, onFailed
   }
 
   const typedSizeOrSaved = (field: 'minSize' | 'maxSize') => (Number.isNaN(edit[field]) ? fish[field] : edit[field])
-  const kind = fish.isCustom ? `Custom ${baseFish.name}` : 'Default'
 
   return (
     <GroupBox
       as="form"
       className="fish"
       title={fish.name}
-      note={`${kind} · edited ${new Date(fish.updatedAt).toLocaleString()}`}
+      onClose={onClose}
+      note={`${fishKind(fish)} · edited ${new Date(fish.updatedAt).toLocaleString()}`}
       onSubmit={save}
     >
       <FishPreview baseFish={baseFish} tint={edit.tint} minSize={typedSizeOrSaved('minSize')} maxSize={typedSizeOrSaved('maxSize')} />
@@ -110,6 +126,7 @@ export function FishEditor({ token, fish, readOnly, onSaved, onDeleted, onFailed
           )}
         </div>
       )}
+      {dialog}
     </GroupBox>
   )
 }

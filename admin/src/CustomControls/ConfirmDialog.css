@@ -1,0 +1,17 @@
+/* The dialog is only a frameless holder; its GroupBox draws the card. The padding leaves room for the medieval frame's
+   overhang, which the modal dialog's own scrolling would clip. */
+.confirm-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  border: none;
+  background: none;
+  color: var(--text);
+}
+.confirm-dialog::backdrop { background: var(--backdrop); }
+.confirm-message { margin: 0; }
+.confirm-dialog .acknowledge-only { justify-content: center; }
+
+/* A dialog sits over the page, so its card is solid even where the theme's surface lets the page show through. */
+.confirm-dialog { --dialog-surface: linear-gradient(var(--surface), var(--surface)), var(--bg) var(--bg-image); }
+.confirm-dialog .group-box { background: var(--dialog-surface); }
+:root[data-theme='medieval'] .confirm-dialog .group-box::before { background: var(--dialog-surface); }

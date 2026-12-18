@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { addCustomFish } from './fishApi.ts'
 import { EditRefused } from '../../http.ts'
 import { ProblemList } from '../../CustomControls/ProblemList.tsx'
@@ -10,6 +10,7 @@ import {
   FishSize,
   FishTint,
   findBaseFish,
+  normalizedName,
   problemsWithNew,
   type BaseFish,
   type FieldProblems,
@@ -24,6 +25,10 @@ interface Props {
   customCount: number
   onAdded: (fish: Fish) => void
   onFailed: (failure: unknown) => void
+  /** Shows Close in the card's corner, for a form opened from the grid. */
+  onClose?: () => void
+  /** Told whether a fish was started but not added, each time that changes, and false when the form closes. */
+  onUnsavedChange?: (unsaved: boolean) => void
 }
 
 function blankFish(baseId: string): NewCustomFish {
@@ -31,13 +36,23 @@ function blankFish(baseId: string): NewCustomFish {
 }
 
 /** An editor's form for a custom fish: a base fish's model with its own name, sizes within the base's limits, and tint. */
-export function NewFishForm({ token, bases, customCount, onAdded, onFailed }: Props) {
+export function NewFishForm({ token, bases, customCount, onAdded, onFailed, onClose, onUnsavedChange }: Props) {
   const [fish, setFish] = useState<NewCustomFish>(() => blankFish(bases[0]?.id ?? ''))
   const [problems, setProblems] = useState<FieldProblems>({})
   const [adding, setAdding] = useState(false)
   const formId = useId()
   const baseFish = findBaseFish(fish.baseId)
   const full = customCount >= FishEditLimits.mostCustomFish
+  const started =
+    normalizedName(fish.name) !== '' ||
+    fish.tint.toUpperCase() !== FishTint.none ||
+    fish.minSize !== FishSize.normal ||
+    fish.maxSize !== FishSize.normal
+
+  useEffect(() => {
+    onUnsavedChange?.(started)
+    return () => onUnsavedChange?.(false)
+  }, [started, onUnsavedChange])
 
   async function add(event: FormEvent) {
     event.preventDefault()
@@ -60,7 +75,14 @@ export function NewFishForm({ token, bases, customCount, onAdded, onFailed }: Pr
   const previewSize = (field: 'minSize' | 'maxSize') => (Number.isNaN(fish[field]) ? FishSize.normal : fish[field])
 
   return (
-    <GroupBox as="form" className="fish new-fish" title="Add a custom fish" note="based on a default fish" onSubmit={add}>
+    <GroupBox
+      as="form"
+      className="fish new-fish"
+      title="Add a custom fish"
+      note="based on a default fish"
+      onClose={onClose}
+      onSubmit={add}
+    >
       {baseFish && (
         <FishPreview baseFish={baseFish} tint={fish.tint} minSize={previewSize('minSize')} maxSize={previewSize('maxSize')} />
       )}

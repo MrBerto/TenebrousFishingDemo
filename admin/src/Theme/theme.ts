@@ -1,3 +1,5 @@
+import { isChoice, saveChoice, savedChoice } from '../savedChoice.ts'
+
 /** The site's themes, each one a block of variables in ../index.css. A new theme is added in both. */
 export const themes = [
   { id: 'teal', name: 'Teal' },
@@ -8,29 +10,18 @@ export type ThemeId = (typeof themes)[number]['id']
 
 const themeKey = 'admin-theme'
 const defaultTheme: ThemeId = 'medieval'
+const themeIds = themes.map(theme => theme.id)
 
 export function isTheme(value: string | null): value is ThemeId {
-  return themes.some(theme => theme.id === value)
+  return isChoice(value, themeIds)
 }
 
 export function savedTheme(): ThemeId {
-  try {
-    const saved = localStorage.getItem(themeKey)
-    if (saved === null) return defaultTheme
-    if (isTheme(saved)) return saved
-    console.warn(`Ignoring the saved theme "${saved}", which no longer exists.`)
-  } catch (error) {
-    console.warn('Could not read the saved theme.', error)
-  }
-  return defaultTheme
+  return savedChoice(themeKey, themeIds, defaultTheme, 'theme')
 }
 
 /** Switches the page to the theme and remembers it for the next visit. */
 export function applyTheme(theme: ThemeId) {
   document.documentElement.dataset.theme = theme
-  try {
-    localStorage.setItem(themeKey, theme)
-  } catch (error) {
-    console.warn('Could not save the theme; it will reset on the next visit.', error)
-  }
+  saveChoice(themeKey, theme, 'theme')
 }
