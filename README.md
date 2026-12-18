@@ -148,9 +148,9 @@ environment sets its own through environment variables. To change the password, 
 [docs/admin-password.md](docs/admin-password.md). To look without signing in, click **Continue as a guest**: you
 see every fish but can change none.
 
-Tests: `dotnet test` runs them all (the integration tests in `Api.Tests` need Docker running), and
-`npm run lint && npm run build` in `admin/` checks the site. Without Docker, the endpoint tests still run on their own
-in a few seconds:
+Tests: `dotnet test` runs the API's tests (the integration tests in `Api.Tests` need Docker running). In `admin/`,
+`npm test` runs the site's tests, and `npm run lint` and `npm run build` check its code. Without Docker, the endpoint
+tests still run on their own in a few seconds:
 
 ```powershell
 dotnet test tests/TenebrousLands.Management.Api.UnitTests
@@ -159,6 +159,18 @@ dotnet test tests/TenebrousLands.Management.Api.UnitTests
 It ends with a line starting `Passed!` and the number of tests. If it fails with "file is locked by
 TenebrousLands.Management.Api", the API is running from the same build: stop it (Ctrl+C in its terminal) and run the
 tests again.
+
+The site's tests need neither the API nor a browser: they run in a simulated page with the API's answers faked. From
+the `admin` folder, run:
+
+```powershell
+npm test
+```
+
+It ends with `Test Files` and `Tests` lines that say `passed` and the counts. A failing test prints `FAIL`, the
+test's name, and what it expected beside what it got. If it fails at once with "'vitest' is not recognized as an
+internal or external command" (in Git Bash, "vitest: not found"), the test packages are not installed yet: run
+`npm install` in `admin/` and try again.
 
 ## Design choices and trade-offs
 

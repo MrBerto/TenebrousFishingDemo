@@ -17,7 +17,8 @@ Where a rule can be checked by a tool, it is. A person reviewing then only has t
   private members or usings, and the naming rules below.
 - `GenerateDocumentationFile` is on for every project, so a `<see cref>` that names something missing fails the build.
   Contracts must also document every public member (CS1591). Unity reads those docs with no other context.
-- `npm run lint` (oxlint) and `npm run build` (`tsc -b`, strict) in `admin/` check the TypeScript.
+- `npm run lint` (oxlint) and `npm run build` (`tsc -b`, strict) in `admin/` check the TypeScript, the tests'
+  included. `npm test` (Vitest) runs the site's tests. CI runs all three.
 
 To see a style rule's own page, follow the link in the build error, such as `IDE1006`.
 
@@ -139,3 +140,14 @@ Change the owner and the copy in the same change.
   Microsoft's guide suggests `Method_Scenario_Expected`. This repo tests behaviour seen from outside, so a sentence
   reads better and survives renames.
 - **A fixed bug gets a named test** rather than a comment.
+- **The admin site's tests** use Vitest and React Testing Library in jsdom, a simulated page. A test file sits beside
+  the code it tests as `<name>.test.ts` or `<name>.test.tsx`. Its `it(...)` names are sentences too: `it('keeps the
+  card and its change when the user cancels')`. A test finds things the way a user does, by role, label and text. It
+  checks a CSS class only where the class itself changes what the user sees, such as the grid's narrow layout. It
+  fakes a module's API file (`vi.mock('./fishApi.ts')`) rather than the network. What jsdom lacks is faked in
+  `admin/src/test/`: `fakeDialog.ts` (`showModal`, `close`, Escape) and `fakeScreen.ts` (a screen width for
+  `useMediaQuery`), beside shared helpers such as `dialogs.ts`. A module's own test helpers and sample data live in
+  its folder (`Modules/Fishing/test/`); the fishing sample is `contracts/fish-list.sample.json` itself, typed as
+  `FishList`, so the build fails if `fish.ts` drifts from the contract.
+- **Running the site's tests:** `npm test` in `admin/`. The "Tests" paragraph of the [README](../README.md) says what
+  success and a common failure look like.

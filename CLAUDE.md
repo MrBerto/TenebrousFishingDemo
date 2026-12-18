@@ -60,3 +60,8 @@ README.
 
 **Never `git add`, `git commit` or `git push`.** Alberto reviews and commits everything himself. Leave finished work
 in the working tree and say what changed.
+
+**Review every finished feature.** Once a feature is built and tested, ask whether to start a new session to review it.
+On a yes, start it fresh, with none of the feature's conversation, in the same checkout so it sees the uncommitted
+changes, and give it only `/CodeReviewForRules`. It reviews the code against the rules without knowing how it was made.
+Ask once per feature, not after every small fix.
