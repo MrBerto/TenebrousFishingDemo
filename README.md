@@ -1,8 +1,9 @@
 # Tenebrous Lands Management
 
-A management website that changes a mobile game while you watch. It is built from modules, one per part of the game.
-The first is **Fishing**: recolor a fish, make it bigger, or add a custom fish on the site, tap **Refresh** in the
-iPhone game, and the changed fish is in the lake.
+A management website for a mobile/PC game, built from modules, one per part of the game. The first is **Fishing**:
+recolor a fish, make it bigger, or add a custom fish on the site, and the game's PC build reads the changed fish from
+the API the next time it starts. The goal is the iPhone game changing while you watch: tap **Refresh** and the changed
+fish is in the lake.
 
 ![The fishing page of the admin site](docs/images/admin-fishing.png)
 
