@@ -1,7 +1,7 @@
 # Tenebrous Lands Management
 
 A management website that changes a mobile game while you watch. It is built from modules, one per part of the game.
-The first is **Fishing**: recolour a fish, make it bigger, or add a custom fish on the site, tap **Refresh** in the
+The first is **Fishing**: recolor a fish, make it bigger, or add a custom fish on the site, tap **Refresh** in the
 iPhone game, and the changed fish is in the lake.
 
 The game is *Tenebrous Lands*, a procedurally generated medieval game in Unity; the fishing module drives its lake-shore
@@ -196,7 +196,7 @@ internal or external command" (in Git Bash, "vitest: not found"), the test packa
   next step for a real product.
 - **The site edits look, not species.** A fish's tint and size range can change, and a custom fish is a new name,
   tint and size range on a default fish's model. Which species exist, their models, their size limits and their
-  behaviour stay in code (`BaseFishCatalog` in the contracts, which the game compiles), and so does seeded world
+  behavior stay in code (`BaseFishCatalog` in the contracts, which the game compiles), and so does seeded world
   generation: server data is cosmetic.
 - **Water categories are data, not screens.** Each base fish has a water type: freshwater, saltwater or anadromous.
   From that, each fish in `GET /fish` lists its categories, `lakesAndRivers` and/or `sea`. The lake scene and the site
@@ -214,7 +214,7 @@ internal or external command" (in Git Bash, "vitest: not found"), the test packa
   each admin endpoint has a policy for it. The site hides the Save, Add and Delete buttons from a guest only as a
   courtesy; a guest who calls `POST`, `PUT` or `DELETE` anyway gets `403`. A guest can see only what the public `GET /fish` already shows, so anything that
   must stay private never goes behind the guest role.
-- **Themes are CSS variables.** Every colour, font and themed image is a variable in
+- **Themes are CSS variables.** Every color, font and themed image is a variable in
   [`admin/src/index.css`](admin/src/index.css). Teal sets them all and follows the system's dark mode; Medieval
   inherits Teal and overrides what it changes. The medieval group box frame is a 9-slice `border-image` that
   [`build-frame.ps1`](admin/src/Theme/medieval/build-frame.ps1) assembles from the corner and band pieces.

@@ -11,7 +11,7 @@ public class FishTintTests
     }
 
     [Fact]
-    public void Lower_and_upper_case_tints_normalize_to_the_same_colour()
+    public void Lower_and_upper_case_tints_normalize_to_the_same_color()
     {
         Assert.Equal(FishTint.Normalized("#FF8800"), FishTint.Normalized("#ff8800"));
     }

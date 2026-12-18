@@ -37,6 +37,10 @@ Names carry the intent. If a comment explains *what* something is, the name is w
 - Single letters only for a short lambda's parameter (`f => f.IsCustom`).
 - JSON field names follow the contract (`FishList.fish`), whatever the rule above says.
 - Async methods end in `Async`.
+- US spelling, in names, comments, messages and Markdown alike: `color`, `behavior`, `center`, `gray`, `canceled`,
+  `judgment`, `license`. The frameworks spell `Color` and `color:` that way, so one spelling keeps a search for
+  `color` finding everything, and most readers of this public repo read US English. A name defined outside the repo
+  keeps its own spelling (`aria-labelledby`).
 
 ## Comments
 
@@ -123,10 +127,10 @@ Change the owner and the copy in the same change.
 - A question to the user uses `CustomControls/useConfirm`, never `window.confirm`, so it takes the theme.
 - A form that can hold unsaved changes reports them, and its page passes them on through `onUnsavedChange` (with
   `useUnsavedForms` for several forms), so the site asks before signing out, leaving the module or closing the tab.
-- Colours, fonts and themed images come only from the variables in `admin/src/index.css`. Teal sets every variable;
+- Colors, fonts and themed images come only from the variables in `admin/src/index.css`. Teal sets every variable;
   other themes override only what they change. A new theme goes in `Theme/theme.ts` and `index.css` together.
 - Every input has a label, its problems are tied to it with `aria-describedby`, buttons have a `type`, and nothing
-  works by colour alone. A dialog is named by its heading (`aria-labelledby`) and described by its message
+  works by color alone. A dialog is named by its heading (`aria-labelledby`) and described by its message
   (`aria-describedby`).
 - It works at phone width.
 
@@ -136,8 +140,8 @@ Change the owner and the copy in the same change.
   `FakeFishRepository`, for what a database can't be made to do on cue. A new endpoint gets tests in both.
 - **A fake stores what the real one stores:** names normalized, tints upper-cased, the version moving forward. What
   only PostgreSQL does, such as the unique name index, is tested against PostgreSQL.
-- **Names are sentences about behaviour:** `A_guest_cannot_edit_a_fish`, `Only_the_carp_may_grow_beyond_one_and_a_half_times_normal`.
-  Microsoft's guide suggests `Method_Scenario_Expected`. This repo tests behaviour seen from outside, so a sentence
+- **Names are sentences about behavior:** `A_guest_cannot_edit_a_fish`, `Only_the_carp_may_grow_beyond_one_and_a_half_times_normal`.
+  Microsoft's guide suggests `Method_Scenario_Expected`. This repo tests behavior seen from outside, so a sentence
   reads better and survives renames.
 - **A fixed bug gets a named test** rather than a comment.
 - **The admin site's tests** use Vitest and React Testing Library in jsdom, a simulated page. A test file sits beside

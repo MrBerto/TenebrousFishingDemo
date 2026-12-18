@@ -135,7 +135,7 @@ answers, the site's address is missing from the `AdminSite__Origins__…` settin
 | `CNAME` | `api` | `ca-tenebrous-management-api.delightfuldune-62a70c15.eastus.azurecontainerapps.io` | DNS only |
 | `TXT` | `asuid.api` | The Container App's custom domain verification id | |
 
-Keep both CNAMEs **DNS only** (the grey cloud). With Cloudflare's proxy on, Azure can't renew its HTTPS certificates
+Keep both CNAMEs **DNS only** (the gray cloud). With Cloudflare's proxy on, Azure can't renew its HTTPS certificates
 for the two names, and they stop working when the current ones expire. Azure issues and renews both certificates
 itself, free.
 

@@ -122,7 +122,7 @@ function editProblems(edit: FishEdit, baseFish: BaseFish): FieldProblems {
   else if (name.length > FishEditLimits.longestName)
     problems.name = [`A name can be at most ${FishEditLimits.longestName} characters.`]
 
-  if (!/^#[0-9A-Fa-f]{6}$/.test(edit.tint)) problems.tint = ['Tint must be a colour written #RRGGBB.']
+  if (!/^#[0-9A-Fa-f]{6}$/.test(edit.tint)) problems.tint = ['Tint must be a color written #RRGGBB.']
 
   const sizeProblem =
     `A ${baseFish.name}'s size must be between ${baseFish.smallestSize} and ${baseFish.largestSize} times the normal size.`

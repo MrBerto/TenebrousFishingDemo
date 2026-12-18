@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace TenebrousLands.Management.Contracts.Fishing
 {
-    /// <summary>A fish's colour tint, written <c>#RRGGBB</c>. White leaves the fish's texture as it is.</summary>
+    /// <summary>A fish's color tint, written <c>#RRGGBB</c>. White leaves the fish's texture as it is.</summary>
     public static class FishTint
     {
         /// <summary>White: the texture as it is.</summary>
@@ -23,7 +23,7 @@ namespace TenebrousLands.Management.Contracts.Fishing
             return true;
         }
 
-        /// <summary>Upper-case form, so <c>#ff8800</c> and <c>#FF8800</c> are stored and compared as one colour.</summary>
+        /// <summary>Upper-case form, so <c>#ff8800</c> and <c>#FF8800</c> are stored and compared as one color.</summary>
         public static string Normalized(string tint) => tint.ToUpperInvariant();
 
         /// <summary>The three channels, 0..255. Call only on a tint that <see cref="IsValid"/> accepted.</summary>

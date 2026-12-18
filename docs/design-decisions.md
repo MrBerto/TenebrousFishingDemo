@@ -87,12 +87,12 @@ draws every size as a fraction of `--frame-size`, so the whole frame scales toge
 
 ### Themes are variables, and Teal sets them all
 
-*2026-12-12.* Every colour, font and themed image is a variable in `admin/src/index.css`. Teal sets every variable,
+*2026-12-12.* Every color, font and themed image is a variable in `admin/src/index.css`. Teal sets every variable,
 on `:root`. Every other theme inherits Teal's light values and overrides what it changes. Only Teal follows the
 system's dark mode, so other themes always start from the light values.
 
 - **Why:** a new theme is a short list of overrides and can't leave a variable unset. A component never names a
-  colour, so a theme change never touches a component.
+  color, so a theme change never touches a component.
 
 ### Display preferences fall back when storage fails
 

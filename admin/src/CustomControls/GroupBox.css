@@ -50,6 +50,6 @@
 :root[data-theme='medieval'] .group-box-ornament-top { top: calc(var(--frame-size) * -1); transform: translateX(-50%) scaleY(-1); }
 :root[data-theme='medieval'] .group-box-ornament-bottom { bottom: calc(var(--frame-size) * -1); }
 :root[data-theme='medieval'] .group-box-header { justify-content: center; flex-direction: column; align-items: center; gap: 0; }
-/* The medieval heading is centred, so it keeps the same room on both sides; Close sits inside the frame. */
+/* The medieval heading is centered, so it keeps the same room on both sides; Close sits inside the frame. */
 :root[data-theme='medieval'] .group-box-close { top: 0; right: 4px; }
 :root[data-theme='medieval'] .group-box-closable .group-box-header { padding-inline: 3.5em; }

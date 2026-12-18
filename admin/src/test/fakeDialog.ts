@@ -1,7 +1,7 @@
 /**
  * jsdom has no HTMLDialogElement.showModal or close. These do what the site relies on: showModal and close set and
  * clear `open`, and Escape on an open modal dialog sends it a cancelable `cancel` event, closing it unless the
- * event is cancelled, as a browser does.
+ * event is canceled, as a browser does.
  */
 export function installFakeDialog() {
   const prototype = HTMLDialogElement.prototype

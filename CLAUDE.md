@@ -1,7 +1,7 @@
 # Tenebrous Lands Management
 
 Public backend and management site for Tenebrous Lands, built from modules. The first module is Fishing: the admin site
-changes each lake fish's size and colour tint, and the iPhone game picks it up when the player taps Refresh. The Unity
+changes each lake fish's size and color tint, and the iPhone game picks it up when the player taps Refresh. The Unity
 game itself lives in the private TenebrousLands repo (`Showcase/FishingShowcase`); its plan is
 `AI Docs/FishingShowcase/Fishing-Showcase-Plan.md` there.
 
@@ -32,12 +32,14 @@ game itself lives in the private TenebrousLands repo (`Showcase/FishingShowcase`
   `fishRepository`, `fishRoutes`, `fishApi`, `customFish` for a list. No name that reads as two things in the same
   scope (a `fish` and a `fish` record), and no single letters except a short lambda's parameter (`f => f.IsCustom`).
   Field names in the JSON contract (`FishList.fish`) stay as the contract spells them.
+- US spelling everywhere: names, comments, messages and Markdown (`color`, `behavior`, `center`, `gray`, `canceled`,
+  `judgment`, `license`). A name from outside the repo keeps its own spelling (`aria-labelledby`).
 - Nothing fails silently: no empty `catch`, every failed request is logged and surfaced.
 - A logger is named for the code that writes the line, never for a dependency it calls: `ILogger<ThatClass>`, or for
   a static endpoints class, `loggerFactory.CreateLogger(typeof(FishAdminEndpoints))`. One endpoints class logs under
   one name, so a single filter finds all of its lines.
 - Secrets only in environment variables, user-secrets or the host's secret store. Never in the repo.
-- Admin site: colours, fonts and themed images come only from the theme variables in `admin/src/index.css`. Components
+- Admin site: colors, fonts and themed images come only from the theme variables in `admin/src/index.css`. Components
   and other rules, including the stylesheets beside components, use the variables, never a literal; a themed image is
   a variable, never a `url()` in a component rule. Teal is the standard theme: it sets every variable, and every other
   theme inherits it and overrides only what it changes. A variable added for one theme gets a Teal value too. A new

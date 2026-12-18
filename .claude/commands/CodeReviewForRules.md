@@ -39,11 +39,11 @@ Ground the review in numbers rather than impressions, scoped to the changed file
   The build already enforces `.editorconfig` (naming, namespaces, unused members and usings) and the Contracts' XML
   docs; a change to `.editorconfig` or `Directory.Build.props` that turns a rule off is a finding.
 - Grep the changed files for the mechanical rules: `any` and `as unknown as` in TypeScript, `catch` blocks that do
-  nothing or only `console.log`, `localStorage` holding a token, hard-coded URLs or keys, colours written as literals
+  nothing or only `console.log`, `localStorage` holding a token, hard-coded URLs or keys, colors written as literals
   outside the theme files, `//` or `/* */` comments inside a method, function or component body, empty C# `catch`,
   `?.` on a dependency that must be present.
 
-Say in the report which checks were mechanical and which were judgement.
+Say in the report which checks were mechanical and which were judgment.
 
 ## 3. Checklist
 
@@ -53,7 +53,7 @@ Say in the report which checks were mechanical and which were judgement.
   `docs/standards.md`). A doc comment that repeats a value the code holds (a limit, a size, a count) is a **should**:
   point at the constant with `<see cref>` or name it instead.
 - Nothing fails silently: every failed request is logged on the API and shown to the user on the site.
-- No secret, password, key or connection string in the repo beyond the labelled local development values.
+- No secret, password, key or connection string in the repo beyond the labeled local development values.
 - Size is a review trigger, with the limits in "Size" in `docs/standards.md`. Crossing one is a question about the
   missing abstraction, not a verdict.
 - One copy of each rule: the site's checks in `admin/src/Modules/Fishing/fish.ts` must match `FishEditRules` in the
@@ -78,7 +78,7 @@ Say in the report which checks were mechanical and which were judgement.
   errors reach the screen as a message the user can act on, and a 401 signs the user out.
 - Components do one job. State lives in the lowest component that needs it; a prop passed through two components
   unchanged is a sign it belongs higher or in context.
-- Colours, fonts and themed images come from the theme variables in `index.css`; a themed image is a variable, never
+- Colors, fonts and themed images come from the theme variables in `index.css`; a themed image is a variable, never
   a `url()` in a component rule. Teal sets every variable, other themes override only what they change, and a theme
   is listed in both `Theme/theme.ts` and `index.css`.
 - Every theme still reads well: Teal light, Teal dark (it follows the system's dark mode), Medieval and any added.
@@ -86,7 +86,7 @@ Say in the report which checks were mechanical and which were judgement.
 - Accessible: every input has a label holding only that input, its error messages are tied to it with
   `aria-describedby` (not placed inside the label), buttons have a `type`, an `aria-label` sits only on an element
   with a role, a dialog is named by its heading (`aria-labelledby`) and described by its message
-  (`aria-describedby`), focus is visible, and nothing works by colour alone.
+  (`aria-describedby`), focus is visible, and nothing works by color alone.
 - Works at phone width; the site is shown live, sometimes from a phone.
 
 **API and contracts (C#)**
@@ -104,8 +104,11 @@ Say in the report which checks were mechanical and which were judgement.
 - `_privateField` and `PascalCase`; `///` XML doc where a comment stays.
 - Names say what they hold (CLAUDE.md), on both sides. A **should** for each variable, parameter, field or property
   named with a bare domain noun (`fish`, `list`) that holds something else, such as a repository, route group, client,
-  record or collection; say what to call it instead (`fishRepository`, `fishRoutes`). Judgement check: read each new
+  record or collection; say what to call it instead (`fishRepository`, `fishRoutes`). Judgment check: read each new
   or changed declaration's type against its name.
+- US spelling (CLAUDE.md) in names, comments, messages and Markdown. A **nit** for each British spelling (`colour`,
+  `behaviour`, `centre`, `grey`, `cancelled`, `judgement`, `licence`), except a name defined outside the repo
+  (`aria-labelledby`).
 
 **Docs** (when Markdown changed): follow "Writing documentation" in CLAUDE.md.
 
@@ -164,5 +167,5 @@ and **Checks that did not run** (and why).
 **Do not apply fixes unless `--fix` was passed**, or the user asks after reading the report.
 
 When fixing: apply **must** findings; ask before **should** findings that change an API shape, the contracts or the
-file layout. Keep the change behaviour-preserving, rerun the checks from step 2, and do not restyle code the scope
+file layout. Keep the change behavior-preserving, rerun the checks from step 2, and do not restyle code the scope
 did not touch. Never stage or commit.

@@ -37,7 +37,7 @@ describe('problemsWith', () => {
   })
 
   it.each(['', 'FF8800', '#FF880', '#FF88000', '#GG8800', 'red'])('refuses "%s" as a tint', tint => {
-    expect(problemsWith(editOf(chub, { tint }), chub)).toEqual({ tint: ['Tint must be a colour written #RRGGBB.'] })
+    expect(problemsWith(editOf(chub, { tint }), chub)).toEqual({ tint: ['Tint must be a color written #RRGGBB.'] })
   })
 
   it.each([

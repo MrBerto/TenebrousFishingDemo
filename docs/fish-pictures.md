@@ -4,9 +4,9 @@ Each fish card on the admin site shows a picture of its base fish, tinted the wa
 smallest and largest size. There is one picture per base fish, in `admin/public/fish/`, named by its base id:
 `fish1.png`, `fish2.png`, `fish3.png`, `fish8.png` and `fish9.png`.
 
-The pictures in the repository now are grey placeholders, each marked "placeholder". The real ones are renders of
+The pictures in the repository now are gray placeholders, each marked "placeholder". The real ones are renders of
 the in-game models, made in the Tenebrous Lands Unity project. Never use the art pack's own source images: their
-licence does not allow publishing them.
+license does not allow publishing them.
 
 ## What a picture must be
 

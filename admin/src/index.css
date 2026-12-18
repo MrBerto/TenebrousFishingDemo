@@ -25,7 +25,7 @@
   --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --heading-font: var(--font);
   --radius: 10px;
-  /* A 9-slice border-image for GroupBox, its centre ornament, and how big they draw (1 = the art's own pixels). */
+  /* A 9-slice border-image for GroupBox, its center ornament, and how big they draw (1 = the art's own pixels). */
   --frame: none;
   --frame-ornament: none;
   --frame-scale: 1;
@@ -55,7 +55,7 @@
   }
 }
 
-/* Parchment and knotwork; the colours are taken from paper-tinted.webp and the frame. */
+/* Parchment and knotwork; the colors are taken from paper-tinted.webp and the frame. */
 :root[data-theme='medieval'] {
   --bg: #d2a76d;
   --bg-image: url('./Theme/medieval/paper-tinted.webp');

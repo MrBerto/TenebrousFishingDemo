@@ -68,7 +68,7 @@ namespace TenebrousLands.Management.Contracts.Fishing
                 problems[NameField] = new[] { $"A name can be at most {LongestName} characters." };
 
             if (!FishTint.IsValid(edit.Tint))
-                problems[TintField] = new[] { "Tint must be a colour written #RRGGBB." };
+                problems[TintField] = new[] { "Tint must be a color written #RRGGBB." };
 
             AddSizeProblem(problems, MinSizeField, edit.MinSize, baseFish);
             AddSizeProblem(problems, MaxSizeField, edit.MaxSize, baseFish);
