@@ -1,2 +1,2 @@
-.sign-in { max-width: 380px; }
+.sign-in { max-width: 380px; margin-inline: auto; }
 .guest-choice { margin: 0; font-size: 0.9rem; color: var(--muted); }
