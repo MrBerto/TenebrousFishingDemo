@@ -9,7 +9,9 @@ fishing scene. The game's own code and art live in a private repository (the art
 everything around it: the API, the database, the admin site, the shared contracts and the pipeline that ships them.
 
 > **Status:** in progress. Every push to `main` that passes the tests deploys the API to Azure Container Apps and the
-> admin site to Azure Static Web Apps; the game reading the deployed API is next. See [Milestones](#milestones).
+> admin site to Azure Static Web Apps. The game, a PC build for now, reads its fish from the deployed API when it
+> starts and saves them; to pick up a change, restart it. The iPhone build and the in-game Refresh button come later.
+> See [Milestones](#milestones).
 
 | | Address |
 | --- | --- |
@@ -37,6 +39,7 @@ flowchart LR
 1. The admin signs in and edits a fish's tint or size range, or adds a custom fish based on a default one. The API
    checks the change against the shared rules, stores it and moves the list's version forward.
 2. In the game, **Refresh** asks `GET /fish` with the version it already has. An unchanged list costs one empty `304`.
+   Until the Refresh button is built, the game asks once, when it starts.
 3. The game saves every list it receives. With no network it uses the saved list, and on a first launch with no network
    the default fish built into the game, so the game still works on bad conference Wi-Fi. The screen always says
    which one it is using.
@@ -234,12 +237,12 @@ internal or external command" (in Git Bash, "vitest: not found"), the test packa
 
 ## Milestones
 
-| | Target | |
-| --- | --- | --- |
-| 1 | early Dec 2026 | The fishing scene on an iPhone (TestFlight), touch controls, built-in fish |
-| 2 | Dec 20 | The game reads fish from the deployed API, with saved fish and Refresh |
-| 3 | Jan 5 2027 | Admin site deployed; the fishing module works end to end |
-| 4 | after | Leaderboard |
+| | Target | | Status |
+| --- | --- | --- | --- |
+| 1 | Dec 20 2026 | The game reads fish from the deployed API, with saved fish | Done, on PC. Fish load once when the game starts; restart it to pick up a change. |
+| 2 | Jan 5 2027 | Admin site deployed; the fishing module works end to end | Done |
+| 3 | later | The fishing scene on an iPhone (TestFlight), touch controls, and an in-game Refresh | Not started |
+| 4 | after | Leaderboard | Not started |
 
 ## How AI tools were used
 
